@@ -14,7 +14,6 @@
             --bg-color: #0f1115;
             --app-bg: #181b21;
             --primary: #d4af37;
-            --primary-hover: #b5952f;
             --text-main: #f5f5f7;
             --text-muted: #86868b;
             --surface: #22262f;
@@ -45,6 +44,7 @@
             max-width: 400px;
             background-color: var(--app-bg);
             height: 100vh;
+            height: 100dvh;
             display: flex;
             flex-direction: column;
             position: relative;
@@ -57,8 +57,6 @@
             align-items: center;
             padding: 18px 15px;
             background-color: rgba(24, 27, 33, 0.9);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);
             z-index: 10;
         }
@@ -89,7 +87,6 @@
             color: white;
             cursor: pointer;
             font-size: 12px;
-            transition: all 0.2s ease;
             margin-left: 5px;
         }
 
@@ -116,7 +113,6 @@
             width: 100%;
             margin: 0 0 10px 0;
             border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.2);
         }
 
         .btn-a4 {
@@ -143,7 +139,7 @@
         .table-header {
             display: flex;
             background-color: var(--surface);
-            padding: 12px 5px;
+            padding: 11px 5px;
             font-weight: 600;
             font-size: 11px;
             color: var(--text-muted);
@@ -162,34 +158,25 @@
             overflow-y: auto;
             padding: 10px;
             font-size: 14px;
-            touch-action: pan-y;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(-5px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
         }
 
         .bill-item {
             display: flex;
             align-items: center;
             padding: 12px 0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
-            animation: fadeIn 0.25s ease-out;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
             cursor: pointer;
-            transition: all 0.2s ease;
             border-radius: 8px;
             margin-bottom: 2px;
         }
 
         .bill-item:active {
             background-color: var(--surface);
+        }
+
+        .bill-item.editing {
+            background-color: var(--surface);
+            border-left: 3px solid var(--primary);
         }
 
         .bill-item div {
@@ -201,16 +188,9 @@
             font-weight: 500;
         }
 
-        .bill-item.editing {
-            background-color: var(--surface);
-            border-left: 3px solid var(--primary);
-        }
-
         .total-bar {
-            background-color: rgba(34, 38, 47, 0.85);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            padding: 15px 20px;
+            background-color: var(--surface);
+            padding: 14px 20px;
             display: flex;
             justify-content: space-between;
             font-size: 20px;
@@ -220,10 +200,10 @@
         }
 
         .input-section {
-            padding: 15px 15px 5px 15px;
+            padding: 12px 15px 5px 15px;
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
         }
 
         .item-name-row {
@@ -235,51 +215,45 @@
         .item-name-input {
             flex: 1;
             background-color: var(--surface);
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 12px;
-            padding: 14px 15px;
+            padding: 13px 14px;
             font-size: 15px;
             color: var(--text-main);
             outline: none;
-            transition: all 0.2s ease;
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
         }
 
         .item-name-input:focus {
             border-color: var(--primary);
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2), 0 0 0 1px var(--primary);
         }
 
         .item-name-input::placeholder {
             color: var(--text-muted);
-            text-align: left;
-            font-weight: 400;
         }
 
         .price-qty-row {
             display: flex;
-            gap: 12px;
+            gap: 10px;
         }
 
         .input-box {
             flex: 1;
             background-color: var(--surface);
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 12px;
-            padding: 15px 15px;
+            padding: 14px;
             font-size: 18px;
             font-weight: 600;
             color: var(--text-main);
             cursor: pointer;
-            transition: all 0.2s ease;
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
             display: flex;
             align-items: center;
+            min-height: 52px;
         }
 
         .input-box.active {
             border-color: var(--primary);
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2), 0 0 0 1px var(--primary);
+            box-shadow: 0 0 0 1px var(--primary);
         }
 
         .placeholder {
@@ -291,10 +265,9 @@
         .numpad {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
-            padding: 15px 20px 25px 20px;
+            gap: 10px;
+            padding: 12px 18px 22px 18px;
             background-color: var(--app-bg);
-            touch-action: manipulation;
         }
 
         .num-btn {
@@ -303,24 +276,20 @@
             border: none;
             border-radius: 16px;
             width: 100%;
-            height: 65px;
+            height: 62px;
             font-size: 24px;
             font-weight: 500;
             cursor: pointer;
             display: flex;
             justify-content: center;
             align-items: center;
-            transition: all 0.1s ease;
             -webkit-user-select: none;
             user-select: none;
-            -webkit-touch-callout: none;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
 
         .num-btn:active {
             background-color: var(--surface-hover);
-            transform: scale(0.92);
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            transform: scale(0.93);
         }
 
         .action-btn {
@@ -334,22 +303,18 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            transition: all 0.1s ease;
             -webkit-user-select: none;
             user-select: none;
-            -webkit-touch-callout: none;
-            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.25);
         }
 
         .action-btn:active {
-            transform: scale(0.92);
-            box-shadow: 0 1px 2px rgba(212, 175, 55, 0.15);
+            transform: scale(0.93);
         }
 
         .action-btn.save {
             border-radius: 16px;
             width: 100%;
-            height: 65px;
+            height: 62px;
         }
 
         .action-btn.enter {
@@ -357,27 +322,21 @@
             grid-row: 2 / span 3;
             height: 100%;
             width: 100%;
-            border-radius: 24px;
+            border-radius: 22px;
         }
 
         .btn-delete {
-            background-color: rgba(255, 69, 58, 0.1);
+            background-color: rgba(255, 69, 58, 0.12);
             color: var(--danger);
             font-size: 22px;
-            box-shadow: none;
         }
 
         .modal {
             display: none;
             position: fixed;
             z-index: 100;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
+            inset: 0;
             background-color: rgba(0, 0, 0, 0.65);
-            backdrop-filter: blur(5px);
-            -webkit-backdrop-filter: blur(5px);
             justify-content: center;
             align-items: center;
         }
@@ -386,26 +345,24 @@
             background-color: var(--app-bg);
             width: 92%;
             max-width: 360px;
-            border-radius: 20px;
-            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
             display: flex;
             flex-direction: column;
             max-height: 85vh;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
         }
 
         .modal-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 18px 20px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 16px 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
         }
 
         .modal-header h3 {
             margin: 0;
             color: var(--primary);
-            font-weight: 600;
             font-size: 18px;
         }
 
@@ -417,11 +374,6 @@
             line-height: 1;
         }
 
-        .close:hover {
-            color: white;
-        }
-
-        /* History Search & Customer Tabs */
         .history-controls {
             padding: 12px 15px 0 15px;
             display: flex;
@@ -434,7 +386,7 @@
             background-color: var(--surface);
             border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 10px;
-            padding: 10px 14px;
+            padding: 10px 12px;
             font-size: 14px;
             color: var(--text-main);
             outline: none;
@@ -446,7 +398,7 @@
 
         .history-tabs {
             display: flex;
-            gap: 8px;
+            gap: 6px;
             background-color: var(--surface);
             padding: 4px;
             border-radius: 10px;
@@ -462,7 +414,6 @@
             font-size: 13px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.2s ease;
         }
 
         .tab-btn.active {
@@ -487,27 +438,25 @@
             color: var(--text-main);
             border: none;
             border-radius: 6px;
-            padding: 6px 10px;
+            padding: 5px 10px;
             font-size: 12px;
             font-weight: 600;
             cursor: pointer;
         }
 
         .history-list {
-            padding: 15px;
+            padding: 14px;
             overflow-y: auto;
-            touch-action: pan-y;
         }
 
         .history-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 14px;
+            padding: 13px;
             background-color: var(--surface);
             border-radius: 12px;
             margin-bottom: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.03);
         }
 
         .hist-info {
@@ -519,13 +468,12 @@
         .hist-info strong {
             font-size: 15px;
             color: var(--text-main);
-            font-weight: 600;
         }
 
         .hist-info small {
             color: var(--text-muted);
             display: block;
-            margin-top: 5px;
+            margin-top: 4px;
             font-size: 12px;
         }
 
@@ -534,11 +482,10 @@
             gap: 5px;
         }
 
-        /* Customer Auto-Suggest */
         .autocomplete-wrapper {
             position: relative;
             width: 100%;
-            margin-bottom: 15px;
+            margin-bottom: 14px;
         }
 
         .suggestions-box {
@@ -554,23 +501,17 @@
             max-height: 150px;
             overflow-y: auto;
             z-index: 200;
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
         }
 
         .suggestion-item {
-            padding: 11px 14px;
+            padding: 10px 14px;
             font-size: 14px;
             color: var(--text-main);
             cursor: pointer;
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);
         }
 
-        .suggestion-item:last-child {
-            border-bottom: none;
-        }
-
-        .suggestion-item:active,
-        .suggestion-item:hover {
+        .suggestion-item:active {
             background-color: var(--surface-hover);
             color: var(--primary);
         }
@@ -579,9 +520,9 @@
             display: flex;
             justify-content: space-between;
             background-color: var(--surface);
-            padding: 12px 14px;
+            padding: 11px 14px;
             border-radius: 10px;
-            margin-bottom: 15px;
+            margin-bottom: 14px;
             font-size: 14px;
             font-weight: 600;
             color: var(--primary);
@@ -594,8 +535,8 @@
     <div class="header">
         <h2>Quick Bill</h2>
         <div>
-            <button class="btn-small btn-history" onclick="openHistory()">History</button>
-            <button class="btn-small btn-clear" onclick="requestClearBill()">Clear</button>
+            <button type="button" class="btn-small btn-history" id="historyBtn">History</button>
+            <button type="button" class="btn-small btn-clear" id="clearBtn">Clear</button>
         </div>
     </div>
 
@@ -611,7 +552,7 @@
 
     <div class="bill-list" id="billList">
         <div style="text-align: center; padding: 20px; color: #666; font-size: 12px;">
-            Items will appear here. <br>Tap on any item to edit it.
+            Items will appear here.<br>Tap on any item to edit it.
         </div>
     </div>
 
@@ -623,14 +564,14 @@
     <div class="input-section">
         <div class="item-name-row">
             <input type="text" class="item-name-input" id="itemNameInput" placeholder="Enter Item Name (Optional)">
-            <button id="deleteItemBtn" class="btn-small btn-clear" style="display: none; padding: 0 15px; font-size: 16px; margin: 0;" onclick="deleteCurrentItem()" title="Delete Item">🗑️</button>
+            <button type="button" id="deleteItemBtn" class="btn-small btn-clear" style="display: none; padding: 0 15px; font-size: 16px; margin: 0;" title="Delete Item">🗑️</button>
         </div>
         <div class="price-qty-row">
-            <div class="input-box active" id="priceBox" onclick="setActive('price')">
+            <div class="input-box active" id="priceBox">
                 <span class="placeholder" id="pricePlaceholder">Price</span>
                 <span id="priceValue"></span>
             </div>
-            <div class="input-box" id="qtyBox" onclick="setActive('qty')">
+            <div class="input-box" id="qtyBox">
                 <span class="placeholder" id="qtyPlaceholder">Qty</span>
                 <span id="qtyValue"></span>
             </div>
@@ -638,23 +579,23 @@
     </div>
 
     <div class="numpad">
-        <button class="num-btn" onclick="addNumber('7')">7</button>
-        <button class="num-btn" onclick="addNumber('8')">8</button>
-        <button class="num-btn" onclick="addNumber('9')">9</button>
-        <button class="action-btn save" onclick="openSaveModal()">Save</button>
+        <button type="button" class="num-btn" data-num="7">7</button>
+        <button type="button" class="num-btn" data-num="8">8</button>
+        <button type="button" class="num-btn" data-num="9">9</button>
+        <button type="button" class="action-btn save" id="saveBtn">Save</button>
 
-        <button class="num-btn" onclick="addNumber('4')">4</button>
-        <button class="num-btn" onclick="addNumber('5')">5</button>
-        <button class="num-btn" onclick="addNumber('6')">6</button>
-        <button class="action-btn enter" onclick="handleEnter()">Enter<br>X</button>
+        <button type="button" class="num-btn" data-num="4">4</button>
+        <button type="button" class="num-btn" data-num="5">5</button>
+        <button type="button" class="num-btn" data-num="6">6</button>
+        <button type="button" class="action-btn enter" id="enterBtn">Enter<br>X</button>
 
-        <button class="num-btn" onclick="addNumber('1')">1</button>
-        <button class="num-btn" onclick="addNumber('2')">2</button>
-        <button class="num-btn" onclick="addNumber('3')">3</button>
+        <button type="button" class="num-btn" data-num="1">1</button>
+        <button type="button" class="num-btn" data-num="2">2</button>
+        <button type="button" class="num-btn" data-num="3">3</button>
 
-        <button class="num-btn" onclick="addNumber('.')">.</button>
-        <button class="num-btn" onclick="addNumber('0')">0</button>
-        <button class="num-btn btn-delete" id="backspaceBtn">⌫</button>
+        <button type="button" class="num-btn" data-num=".">.</button>
+        <button type="button" class="num-btn" data-num="0">0</button>
+        <button type="button" class="num-btn btn-delete" id="backspaceBtn">⌫</button>
     </div>
 
     <!-- History Modal -->
@@ -662,16 +603,16 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h3>Saved Invoices</h3>
-                <span class="close" onclick="closeHistory()">&times;</span>
+                <span class="close" id="closeHistoryBtn">&times;</span>
             </div>
             <div class="history-controls">
-                <input type="text" id="historySearch" class="search-input" placeholder="🔍 Search customer name or date..." oninput="renderHistory()">
+                <input type="text" id="historySearch" class="search-input" placeholder="🔍 Search customer name or date...">
                 <div class="history-tabs" id="historyTabs">
-                    <button class="tab-btn active" id="tabCustomers" onclick="switchHistoryTab('customers')">Customers</button>
-                    <button class="tab-btn" id="tabAll" onclick="switchHistoryTab('all')">All Bills</button>
+                    <button type="button" class="tab-btn active" id="tabCustomers">Customers</button>
+                    <button type="button" class="tab-btn" id="tabAll">All Bills</button>
                 </div>
                 <div class="customer-back-bar" id="customerBackBar">
-                    <button class="customer-back-btn" onclick="exitCustomerFolder()">← Back</button>
+                    <button type="button" class="customer-back-btn" id="backToCustomersBtn">← Back</button>
                     <span id="selectedCustomerTitle"></span>
                 </div>
             </div>
@@ -684,28 +625,25 @@
         <div class="modal-content" style="padding: 20px;">
             <h3 style="margin-top: 0; color: var(--primary);" id="saveModalTitle">Save & Print Invoice</h3>
 
-            <p style="color: var(--text-muted); font-size: 14px; margin: 0 0 5px 0;">Customer Name:</p>
+            <p style="color: var(--text-muted); font-size: 13px; margin: 0 0 5px 0;">Customer Name:</p>
             <div class="autocomplete-wrapper">
-                <input type="text" id="modalCustomerName" class="item-name-input" style="width: 100%;" placeholder="Type or select customer" autocomplete="off" oninput="showCustomerSuggestions()" onfocus="showCustomerSuggestions()">
+                <input type="text" id="modalCustomerName" class="item-name-input" style="width: 100%;" placeholder="Type or select customer" autocomplete="off">
                 <div id="customerSuggestions" class="suggestions-box"></div>
             </div>
 
-            <p style="color: var(--text-muted); font-size: 14px; margin: 0 0 5px 0;">Carriage Charge / Bhada (₹):</p>
-            <input type="number" id="modalCarriageCharge" class="item-name-input" style="margin-bottom: 15px; width: 100%;" placeholder="0" min="0" oninput="updateSavePreview()">
+            <p style="color: var(--text-muted); font-size: 13px; margin: 0 0 5px 0;">Carriage Charge / Bhada (₹):</p>
+            <input type="number" id="modalCarriageCharge" class="item-name-input" style="margin-bottom: 14px; width: 100%;" placeholder="0" min="0">
 
             <div class="live-total-preview">
                 <span>Final Total (with Bhada):</span>
                 <span id="modalFinalTotal">₹0</span>
             </div>
 
-            <p style="color: var(--text-muted); font-size: 14px; margin: 0 0 10px 0;">Select Print Format:</p>
-            <div>
-                <button class="btn-small btn-thermal" onclick="executeSave(true)">🖨️ 2-Inch Thermal Receipt</button>
-                <button class="btn-small btn-a4" onclick="executeSave(false)">📄 Standard A4 PDF</button>
-            </div>
+            <button type="button" class="btn-small btn-thermal" id="printThermalBtn">🖨️ 2-Inch Thermal Receipt</button>
+            <button type="button" class="btn-small btn-a4" id="printA4Btn">📄 Standard A4 PDF</button>
 
-            <div style="text-align: right; margin-top: 16px;">
-                <button class="btn-small btn-clear" style="padding: 8px 15px;" onclick="closeSaveModal()">Cancel</button>
+            <div style="text-align: right; margin-top: 14px;">
+                <button type="button" class="btn-small btn-clear" style="padding: 8px 15px;" id="cancelSaveBtn">Cancel</button>
             </div>
         </div>
     </div>
@@ -714,8 +652,8 @@
     <div id="alertModal" class="modal">
         <div class="modal-content" style="padding: 20px; text-align: center;">
             <h3 style="margin-top: 0; color: var(--primary);">Notice</h3>
-            <p id="alertMessage" style="color: white; margin: 20px 0; font-size: 16px;"></p>
-            <button class="btn-ok" onclick="closeAlertModal()">OK</button>
+            <p id="alertMessage" style="color: white; margin: 18px 0; font-size: 15px;"></p>
+            <button type="button" class="btn-ok" id="alertOkBtn">OK</button>
         </div>
     </div>
 
@@ -723,66 +661,56 @@
     <div id="confirmModal" class="modal">
         <div class="modal-content" style="padding: 20px; text-align: center;">
             <h3 style="margin-top: 0; color: var(--primary);">Confirm Action</h3>
-            <p id="confirmMessage" style="color: white; margin: 20px 0; font-size: 16px;"></p>
+            <p id="confirmMessage" style="color: white; margin: 18px 0; font-size: 15px;"></p>
             <div style="display: flex; justify-content: center; gap: 15px;">
-                <button class="btn-small btn-clear" style="padding: 10px 20px;" onclick="closeConfirmModal()">Cancel</button>
-                <button class="btn-ok" style="padding: 10px 25px;" onclick="executeConfirm()">Yes</button>
+                <button type="button" class="btn-small btn-clear" style="padding: 10px 20px;" id="confirmCancelBtn">Cancel</button>
+                <button type="button" class="btn-ok" style="padding: 10px 25px;" id="confirmYesBtn">Yes</button>
             </div>
         </div>
     </div>
 </div>
 
 <script>
+(function () {
     // Safe Service Worker registration
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(function () {});
     }
 
-    // --- Satisfying Click Sound ---
+    // Click Sound Generator
     let audioCtx = null;
-
     function playClickSound() {
         try {
             if (!audioCtx) {
-                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                if (AudioContextClass) {
-                    audioCtx = new AudioContextClass();
-                }
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
             }
             if (!audioCtx) return;
             if (audioCtx.state === 'suspended') audioCtx.resume();
 
             const osc = audioCtx.createOscillator();
-            const gainNode = audioCtx.createGain();
-
-            osc.connect(gainNode);
-            gainNode.connect(audioCtx.destination);
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
 
             osc.type = 'sine';
             osc.frequency.setValueAtTime(800, audioCtx.currentTime);
             osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.05);
-
-            gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
-            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+            gain.gain.setValueAtTime(0.28, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
 
             osc.start(audioCtx.currentTime);
             osc.stop(audioCtx.currentTime + 0.05);
-        } catch (err) {}
+        } catch (e) {}
     }
 
     document.body.addEventListener('pointerdown', function (e) {
-        const target = e.target.closest('button, .input-box, .bill-item, .hist-info, .close, .suggestion-item');
-        if (target) {
+        if (e.target.closest('button, .input-box, .bill-item, .hist-info, .close, .suggestion-item')) {
             playClickSound();
         }
     });
 
-    // Disable double-tap zoom
-    document.addEventListener('dblclick', function (event) {
-        event.preventDefault();
-    }, { passive: false });
-
-    // --- App State ---
+    // App State
     let activeField = 'price';
     let priceInput = '';
     let qtyInput = '';
@@ -798,16 +726,14 @@
     let currentHistoryTab = 'customers';
     let selectedCustomerFolder = null;
 
-    // Safely load stored data
+    // Load saved data safely
     try {
-        const storedHistory = JSON.parse(localStorage.getItem('quickBillHistory'));
-        if (Array.isArray(storedHistory)) {
-            invoiceHistory = storedHistory;
-        }
-        const storedCustomers = JSON.parse(localStorage.getItem('quickBillCustomers'));
-        if (Array.isArray(storedCustomers)) {
-            savedCustomers = storedCustomers;
-        }
+        const rawHist = JSON.parse(localStorage.getItem('quickBillHistory'));
+        if (Array.isArray(rawHist)) invoiceHistory = rawHist;
+
+        const rawCust = JSON.parse(localStorage.getItem('quickBillCustomers'));
+        if (Array.isArray(rawCust)) savedCustomers = rawCust;
+
         invoiceHistory.forEach(function (inv) {
             if (inv && typeof inv.customer === 'string') {
                 const cname = inv.customer.trim();
@@ -816,13 +742,13 @@
                 }
             }
         });
-    } catch (err) {}
+    } catch (e) {}
 
     function persistData() {
         try {
             localStorage.setItem('quickBillHistory', JSON.stringify(invoiceHistory));
             localStorage.setItem('quickBillCustomers', JSON.stringify(savedCustomers));
-        } catch (err) {}
+        } catch (e) {}
     }
 
     function escapeHtml(str) {
@@ -834,82 +760,56 @@
             .replace(/'/g, '&#39;');
     }
 
-    // --- Hold to Delete Backspace ---
-    const backspaceBtn = document.getElementById('backspaceBtn');
-    let deleteInterval = null;
-    let deleteTimeout = null;
+    // DOM Elements
+    const billList = document.getElementById('billList');
+    const grandTotalEl = document.getElementById('grandTotal');
+    const itemNameInput = document.getElementById('itemNameInput');
+    const deleteItemBtn = document.getElementById('deleteItemBtn');
+    const priceBox = document.getElementById('priceBox');
+    const qtyBox = document.getElementById('qtyBox');
+    const priceValue = document.getElementById('priceValue');
+    const qtyValue = document.getElementById('qtyValue');
+    const pricePlaceholder = document.getElementById('pricePlaceholder');
+    const qtyPlaceholder = document.getElementById('qtyPlaceholder');
+    const editingBillBanner = document.getElementById('editingBillBanner');
 
-    function startDelete(e) {
-        if (e.type === 'touchstart') e.preventDefault();
-        backspace();
-        deleteTimeout = setTimeout(function () {
-            deleteInterval = setInterval(function () {
-                backspace();
-                playClickSound();
-            }, 100);
-        }, 400);
+    // Modals
+    const alertModal = document.getElementById('alertModal');
+    const confirmModal = document.getElementById('confirmModal');
+    const saveModal = document.getElementById('saveModal');
+    const historyModal = document.getElementById('historyModal');
+
+    function customAlert(msg) {
+        document.getElementById('alertMessage').innerText = msg;
+        alertModal.style.display = 'flex';
     }
 
-    function stopDelete() {
-        clearTimeout(deleteTimeout);
-        clearInterval(deleteInterval);
-    }
-
-    backspaceBtn.addEventListener('mousedown', startDelete);
-    backspaceBtn.addEventListener('touchstart', startDelete, { passive: false });
-    backspaceBtn.addEventListener('mouseup', stopDelete);
-    backspaceBtn.addEventListener('mouseleave', stopDelete);
-    backspaceBtn.addEventListener('touchend', stopDelete);
-    backspaceBtn.addEventListener('touchcancel', stopDelete);
-
-    // --- Alert & Confirm Modals ---
-    function customAlert(message) {
-        document.getElementById('alertMessage').innerText = message;
-        document.getElementById('alertModal').style.display = 'flex';
-    }
-
-    function closeAlertModal() {
-        document.getElementById('alertModal').style.display = 'none';
-    }
-
-    function customConfirm(message, callback) {
-        document.getElementById('confirmMessage').innerText = message;
-        confirmCallback = callback;
-        document.getElementById('confirmModal').style.display = 'flex';
-    }
-
-    function closeConfirmModal() {
-        document.getElementById('confirmModal').style.display = 'none';
-        confirmCallback = null;
-    }
-
-    function executeConfirm() {
-        if (confirmCallback) confirmCallback();
-        closeConfirmModal();
+    function customConfirm(msg, cb) {
+        document.getElementById('confirmMessage').innerText = msg;
+        confirmCallback = cb;
+        confirmModal.style.display = 'flex';
     }
 
     function updateEditingBanner() {
-        const banner = document.getElementById('editingBillBanner');
         if (editingInvoiceId) {
-            banner.style.display = 'block';
-            banner.innerText = '✏️ Editing Saved Bill: ' + editingInvoiceCustomer;
+            editingBillBanner.style.display = 'block';
+            editingBillBanner.innerText = '✏️ Editing Saved Bill: ' + editingInvoiceCustomer;
         } else {
-            banner.style.display = 'none';
+            editingBillBanner.style.display = 'none';
         }
     }
 
-    // --- Calculator Logic ---
     function setActive(field) {
         activeField = field;
-        document.getElementById('priceBox').classList.toggle('active', field === 'price');
-        document.getElementById('qtyBox').classList.toggle('active', field === 'qty');
+        priceBox.classList.toggle('active', field === 'price');
+        qtyBox.classList.toggle('active', field === 'qty');
     }
 
     function updateInputDisplay() {
-        document.getElementById('priceValue').innerText = priceInput;
-        document.getElementById('pricePlaceholder').style.display = priceInput ? 'none' : 'inline';
-        document.getElementById('qtyValue').innerText = qtyInput;
-        document.getElementById('qtyPlaceholder').style.display = qtyInput ? 'none' : 'inline';
+        priceValue.innerText = priceInput;
+        pricePlaceholder.style.display = priceInput ? 'none' : 'inline';
+        qtyValue.innerText = qtyInput;
+        qtyPlaceholder.style.display = qtyInput ? 'none' : 'inline';
     }
 
     function addNumber(num) {
@@ -950,135 +850,84 @@
             return;
         }
 
-        const nameInput = document.getElementById('itemNameInput');
-        const name = nameInput.value.trim() || '=';
+        const name = itemNameInput.value.trim() || '=';
         const total = parseFloat((price * qty).toFixed(2));
 
         if (editingIndex >= 0) {
             billItemsData[editingIndex] = { name: name, price: price, qty: qty, total: total };
             editingIndex = -1;
-            document.getElementById('deleteItemBtn').style.display = 'none';
+            deleteItemBtn.style.display = 'none';
         } else {
             billItemsData.push({ name: name, price: price, qty: qty, total: total });
         }
 
         priceInput = '';
         qtyInput = '';
-        nameInput.value = '';
+        itemNameInput.value = '';
         setActive('price');
         updateInputDisplay();
         renderBillList();
     }
 
     function renderBillList() {
-        const list = document.getElementById('billList');
-        list.innerHTML = '';
+        billList.innerHTML = '';
         grandTotal = 0;
 
         if (billItemsData.length === 0) {
-            list.innerHTML = '<div style="text-align: center; padding: 20px; color: #666; font-size: 12px;">Items will appear here. <br>Tap on any item to edit it.</div>';
-            document.getElementById('grandTotal').innerText = '₹0';
+            billList.innerHTML = '<div style="text-align: center; padding: 20px; color: #666; font-size: 12px;">Items will appear here.<br>Tap on any item to edit it.</div>';
+            grandTotalEl.innerText = '₹0';
             return;
         }
 
         billItemsData.forEach(function (item, index) {
-            grandTotal += item.total;
+            grandTotal += Number(item.total) || 0;
             const row = document.createElement('div');
             row.className = 'bill-item' + (index === editingIndex ? ' editing' : '');
-            row.onclick = function () { editItem(index); };
+            row.addEventListener('click', function () {
+                editingIndex = index;
+                itemNameInput.value = item.name === '=' ? '' : item.name;
+                priceInput = String(item.price);
+                qtyInput = String(item.qty);
+                deleteItemBtn.style.display = 'inline-block';
+                setActive('price');
+                updateInputDisplay();
+                renderBillList();
+            });
             row.innerHTML =
                 '<div>' + (index + 1) + '</div>' +
                 '<div>' + escapeHtml(item.name) + '</div>' +
                 '<div>₹' + item.price + '</div>' +
                 '<div>' + item.qty + '</div>' +
                 '<div>₹' + item.total + '</div>';
-            list.appendChild(row);
+            billList.appendChild(row);
         });
 
         grandTotal = parseFloat(grandTotal.toFixed(2));
-        document.getElementById('grandTotal').innerText = '₹' + grandTotal;
-        list.scrollTop = list.scrollHeight;
+        grandTotalEl.innerText = '₹' + grandTotal;
+        billList.scrollTop = billList.scrollHeight;
     }
 
-    function editItem(index) {
-        const item = billItemsData[index];
-        editingIndex = index;
-        document.getElementById('itemNameInput').value = item.name === '=' ? '' : item.name;
-        priceInput = String(item.price);
-        qtyInput = String(item.qty);
-        document.getElementById('deleteItemBtn').style.display = 'inline-block';
-        setActive('price');
-        updateInputDisplay();
-        renderBillList();
-    }
-
-    function deleteCurrentItem() {
-        if (editingIndex >= 0) {
-            billItemsData.splice(editingIndex, 1);
-            editingIndex = -1;
-            priceInput = '';
-            qtyInput = '';
-            document.getElementById('itemNameInput').value = '';
-            document.getElementById('deleteItemBtn').style.display = 'none';
-            updateInputDisplay();
-            renderBillList();
-        }
-    }
-
-    function requestClearBill() {
-        if (billItemsData.length === 0 && !editingInvoiceId) return;
-        customConfirm('Clear all items from the current bill?', function () {
-            billItemsData = [];
-            editingIndex = -1;
-            editingInvoiceId = null;
-            editingInvoiceCustomer = '';
-            editingInvoiceBhada = 0;
-            priceInput = '';
-            qtyInput = '';
-            document.getElementById('itemNameInput').value = '';
-            document.getElementById('deleteItemBtn').style.display = 'none';
-            updateEditingBanner();
-            updateInputDisplay();
-            renderBillList();
-        });
-    }
-
-    // --- Save Modal, Customer Auto-Suggest & Bhada ---
-    function openSaveModal() {
-        if (billItemsData.length === 0) {
-            customAlert('Add at least one item before saving.');
-            return;
-        }
-        document.getElementById('saveModalTitle').innerText = editingInvoiceId ? 'Update & Print Invoice' : 'Save & Print Invoice';
-        document.getElementById('modalCustomerName').value = editingInvoiceId ? editingInvoiceCustomer : '';
-        document.getElementById('modalCarriageCharge').value = (editingInvoiceId && editingInvoiceBhada > 0) ? editingInvoiceBhada : '';
-        document.getElementById('customerSuggestions').style.display = 'none';
-        updateSavePreview();
-        document.getElementById('saveModal').style.display = 'flex';
-    }
-
-    function closeSaveModal() {
-        document.getElementById('saveModal').style.display = 'none';
-        document.getElementById('customerSuggestions').style.display = 'none';
-    }
+    // Save Modal, Customer Auto-Suggest & Bhada
+    const modalCustomerName = document.getElementById('modalCustomerName');
+    const modalCarriageCharge = document.getElementById('modalCarriageCharge');
+    const customerSuggestions = document.getElementById('customerSuggestions');
 
     function updateSavePreview() {
-        const bhada = parseFloat(document.getElementById('modalCarriageCharge').value) || 0;
+        const bhada = parseFloat(modalCarriageCharge.value) || 0;
         const finalTotal = parseFloat((grandTotal + bhada).toFixed(2));
         document.getElementById('modalFinalTotal').innerText = '₹' + finalTotal;
     }
 
     function showCustomerSuggestions() {
-        const input = document.getElementById('modalCustomerName').value.trim().toLowerCase();
-        const box = document.getElementById('customerSuggestions');
-        box.innerHTML = '';
+        const query = modalCustomerName.value.trim().toLowerCase();
+        customerSuggestions.innerHTML = '';
 
         const matches = savedCustomers.filter(function (name) {
-            return input === '' || name.toLowerCase().includes(input);
+            return query === '' || name.toLowerCase().includes(query);
         });
 
         if (matches.length === 0) {
-            box.style.display = 'none';
+            customerSuggestions.style.display = 'none';
             return;
         }
 
@@ -1086,25 +935,18 @@
             const div = document.createElement('div');
             div.className = 'suggestion-item';
             div.innerText = name;
-            div.onclick = function () {
-                document.getElementById('modalCustomerName').value = name;
-                box.style.display = 'none';
-            };
-            box.appendChild(div);
+            div.addEventListener('click', function () {
+                modalCustomerName.value = name;
+                customerSuggestions.style.display = 'none';
+            });
+            customerSuggestions.appendChild(div);
         });
-
-        box.style.display = 'block';
+        customerSuggestions.style.display = 'block';
     }
 
-    document.addEventListener('click', function (e) {
-        if (!e.target.closest('.autocomplete-wrapper')) {
-            document.getElementById('customerSuggestions').style.display = 'none';
-        }
-    });
-
     function executeSave(isThermal) {
-        let customerName = document.getElementById('modalCustomerName').value.trim();
-        const carriageCharge = parseFloat(document.getElementById('modalCarriageCharge').value) || 0;
+        let customerName = modalCustomerName.value.trim();
+        const carriageCharge = parseFloat(modalCarriageCharge.value) || 0;
         const finalTotal = parseFloat((grandTotal + carriageCharge).toFixed(2));
 
         if (!customerName) {
@@ -1135,20 +977,18 @@
 
         if (editingInvoiceId) {
             const idx = invoiceHistory.findIndex(function (i) { return i.id === editingInvoiceId; });
-            if (idx >= 0) {
-                invoiceHistory[idx] = invoice;
-            } else {
-                invoiceHistory.unshift(invoice);
-            }
+            if (idx >= 0) invoiceHistory[idx] = invoice;
+            else invoiceHistory.unshift(invoice);
         } else {
             invoiceHistory.unshift(invoice);
         }
 
         persistData();
-        closeSaveModal();
+        saveModal.style.display = 'none';
+        customerSuggestions.style.display = 'none';
+
         generatePDF(invoice, isThermal);
 
-        // Reset current bill
         billItemsData = [];
         editingIndex = -1;
         editingInvoiceId = null;
@@ -1158,10 +998,9 @@
         renderBillList();
     }
 
-    // --- PDF Generation (Customer Name Prominent at Top) ---
     function generatePDF(invoice, isThermal) {
         if (typeof html2pdf === 'undefined') {
-            customAlert('PDF library is still loading. Please check internet connection.');
+            customAlert('PDF library load nahi hui. Internet check karo.');
             return;
         }
 
@@ -1171,7 +1010,7 @@
         container.style.fontFamily = 'Arial, sans-serif';
 
         let rowsHtml = '';
-        invoice.items.forEach(function (item, i) {
+        (invoice.items || []).forEach(function (item, i) {
             rowsHtml +=
                 '<tr>' +
                 '<td style="padding: 4px 2px; border-bottom: 1px dashed #ccc;">' + (i + 1) + '</td>' +
@@ -1191,7 +1030,7 @@
             container.style.padding = '5px';
             container.style.fontSize = '11px';
             container.innerHTML =
-                '<div style="text-align: center; font-weight: bold; font-size: 17px; margin-bottom: 4px; text-transform: uppercase;">' + escapeHtml(invoice.customer) + '</div>' +
+                '<div style="text-align: center; font-weight: bold; font-size: 18px; margin-bottom: 4px; text-transform: uppercase;">' + escapeHtml(invoice.customer) + '</div>' +
                 '<div style="font-size: 10px; text-align: center; margin-bottom: 8px; color: #333;">' + invoice.date + ' | ' + invoice.time + '</div>' +
                 '<table style="width: 100%; border-collapse: collapse; font-size: 10px;">' +
                 '<thead><tr style="border-bottom: 1px solid #000;"><th style="text-align: left;">#</th><th style="text-align: left;">Item</th><th style="text-align: right;">Rate</th><th style="text-align: right;">Qty</th><th style="text-align: right;">Amt</th></tr></thead>' +
@@ -1214,7 +1053,7 @@
             container.style.fontSize = '14px';
             container.innerHTML =
                 '<div style="border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 15px;">' +
-                '<h1 style="margin: 0; font-size: 26px; text-transform: uppercase;">' + escapeHtml(invoice.customer) + '</h1>' +
+                '<h1 style="margin: 0; font-size: 28px; text-transform: uppercase;">' + escapeHtml(invoice.customer) + '</h1>' +
                 '<small style="color: #444;">' + invoice.date + ' at ' + invoice.time + '</small>' +
                 '</div>' +
                 '<table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">' +
@@ -1235,134 +1074,31 @@
         }
     }
 
-    // --- History, Search & Separate Customer Tabs ---
-    function openHistory() {
-        document.getElementById('historySearch').value = '';
-        selectedCustomerFolder = null;
-        currentHistoryTab = 'customers';
-        updateHistoryTabsUI();
-        renderHistory();
-        document.getElementById('historyModal').style.display = 'flex';
-    }
-
-    function closeHistory() {
-        document.getElementById('historyModal').style.display = 'none';
-    }
-
-    function switchHistoryTab(tab) {
-        currentHistoryTab = tab;
-        selectedCustomerFolder = null;
-        updateHistoryTabsUI();
-        renderHistory();
-    }
-
-    function openCustomerFolder(name) {
-        selectedCustomerFolder = name;
-        updateHistoryTabsUI();
-        renderHistory();
-    }
-
-    function exitCustomerFolder() {
-        selectedCustomerFolder = null;
-        updateHistoryTabsUI();
-        renderHistory();
-    }
+    // History, Search & Separate Customer Tabs
+    const historySearch = document.getElementById('historySearch');
+    const historyList = document.getElementById('historyList');
+    const tabCustomers = document.getElementById('tabCustomers');
+    const tabAll = document.getElementById('tabAll');
+    const customerBackBar = document.getElementById('customerBackBar');
+    const historyTabs = document.getElementById('historyTabs');
 
     function updateHistoryTabsUI() {
-        document.getElementById('tabCustomers').classList.toggle('active', currentHistoryTab === 'customers');
-        document.getElementById('tabAll').classList.toggle('active', currentHistoryTab === 'all');
-
-        const backBar = document.getElementById('customerBackBar');
-        const tabsBar = document.getElementById('historyTabs');
+        tabCustomers.classList.toggle('active', currentHistoryTab === 'customers');
+        tabAll.classList.toggle('active', currentHistoryTab === 'all');
 
         if (selectedCustomerFolder) {
-            backBar.style.display = 'flex';
-            tabsBar.style.display = 'none';
+            customerBackBar.style.display = 'flex';
+            historyTabs.style.display = 'none';
             document.getElementById('selectedCustomerTitle').innerText = '📁 ' + selectedCustomerFolder;
         } else {
-            backBar.style.display = 'none';
-            tabsBar.style.display = 'flex';
+            customerBackBar.style.display = 'none';
+            historyTabs.style.display = 'flex';
         }
     }
 
-    function renderHistory() {
-        const list = document.getElementById('historyList');
-        const query = document.getElementById('historySearch').value.trim().toLowerCase();
-        list.innerHTML = '';
-
-        if (invoiceHistory.length === 0) {
-            list.innerHTML = '<div style="text-align: center; color: #86868b; padding: 25px;">No saved invoices yet.</div>';
-            return;
-        }
-
-        if (selectedCustomerFolder) {
-            const bills = invoiceHistory.filter(function (inv) {
-                return inv.customer === selectedCustomerFolder &&
-                    (query === '' || (inv.date && inv.date.toLowerCase().includes(query)) || String(inv.total).includes(query));
-            });
-            renderInvoiceCards(bills, list);
-            return;
-        }
-
-        if (currentHistoryTab === 'customers') {
-            const grouped = {};
-            invoiceHistory.forEach(function (inv) {
-                const cname = inv.customer || 'Walk-in';
-                if (!grouped[cname]) {
-                    grouped[cname] = { count: 0, totalSpent: 0, lastDate: inv.date || '' };
-                }
-                grouped[cname].count += 1;
-                grouped[cname].totalSpent += (parseFloat(inv.total) || 0);
-            });
-
-            const names = Object.keys(grouped).filter(function (name) {
-                return query === '' || name.toLowerCase().includes(query);
-            });
-
-            if (names.length === 0) {
-                list.innerHTML = '<div style="text-align: center; color: #86868b; padding: 25px;">No matching customers found.</div>';
-                return;
-            }
-
-            names.forEach(function (name) {
-                const data = grouped[name];
-                const div = document.createElement('div');
-                div.className = 'history-item';
-
-                const info = document.createElement('div');
-                info.className = 'hist-info';
-                info.onclick = function () { openCustomerFolder(name); };
-                info.innerHTML =
-                    '<strong>👤 ' + escapeHtml(name) + '</strong>' +
-                    '<small>' + data.count + ' Bill(s) • Total: ₹' + data.totalSpent.toFixed(2) + ' • Last: ' + data.lastDate + '</small>';
-
-                const actions = document.createElement('div');
-                actions.className = 'hist-actions';
-
-                const openBtn = document.createElement('button');
-                openBtn.className = 'btn-small btn-history';
-                openBtn.innerText = 'Open';
-                openBtn.onclick = function () { openCustomerFolder(name); };
-
-                actions.appendChild(openBtn);
-                div.appendChild(info);
-                div.appendChild(actions);
-                list.appendChild(div);
-            });
-            return;
-        }
-
-        const filtered = invoiceHistory.filter(function (inv) {
-            return query === '' ||
-                (inv.customer && inv.customer.toLowerCase().includes(query)) ||
-                (inv.date && inv.date.toLowerCase().includes(query));
-        });
-        renderInvoiceCards(filtered, list);
-    }
-
-    function renderInvoiceCards(invoices, container) {
+    function renderInvoiceCards(invoices) {
         if (invoices.length === 0) {
-            container.innerHTML = '<div style="text-align: center; color: #86868b; padding: 25px;">No matching bills found.</div>';
+            historyList.innerHTML = '<div style="text-align: center; color: #86868b; padding: 25px;">No matching bills found.</div>';
             return;
         }
 
@@ -1373,47 +1109,57 @@
 
             const info = document.createElement('div');
             info.className = 'hist-info';
-            info.onclick = function () { editSavedInvoice(inv.id); };
             info.innerHTML =
                 '<strong>' + escapeHtml(inv.customer || 'Walk-in') + ' — ₹' + inv.total + '</strong>' +
                 '<small>' + (inv.date || '') + ' • ' + (inv.time || '') + bhadaText + '</small>';
+            info.addEventListener('click', function () {
+                openEditSavedInvoice(inv);
+            });
 
             const actions = document.createElement('div');
             actions.className = 'hist-actions';
 
             const editBtn = document.createElement('button');
+            editBtn.type = 'button';
             editBtn.className = 'btn-small btn-history';
             editBtn.innerText = '✏️';
-            editBtn.title = 'Edit Bill';
-            editBtn.onclick = function () { editSavedInvoice(inv.id); };
+            editBtn.addEventListener('click', function () {
+                openEditSavedInvoice(inv);
+            });
 
             const printBtn = document.createElement('button');
+            printBtn.type = 'button';
             printBtn.className = 'btn-small';
             printBtn.style.background = 'var(--primary)';
             printBtn.style.color = '#000';
             printBtn.innerText = '🖨️';
-            printBtn.title = 'Thermal Print';
-            printBtn.onclick = function () { reprintInvoice(inv.id, true); };
+            printBtn.addEventListener('click', function () {
+                generatePDF(inv, true);
+            });
 
             const delBtn = document.createElement('button');
+            delBtn.type = 'button';
             delBtn.className = 'btn-small btn-clear';
             delBtn.innerText = '🗑️';
-            delBtn.title = 'Delete Bill';
-            delBtn.onclick = function () { deleteInvoice(inv.id); };
+            delBtn.addEventListener('click', function () {
+                customConfirm('Delete this saved invoice permanently?', function () {
+                    invoiceHistory = invoiceHistory.filter(function (i) { return i.id !== inv.id; });
+                    persistData();
+                    renderHistory();
+                });
+            });
 
             actions.appendChild(editBtn);
             actions.appendChild(printBtn);
             actions.appendChild(delBtn);
             div.appendChild(info);
             div.appendChild(actions);
-            container.appendChild(div);
+            historyList.appendChild(div);
         });
     }
 
-    function editSavedInvoice(id) {
-        const inv = invoiceHistory.find(function (i) { return i.id === id; });
-        if (!inv) return;
-        customConfirm('Edit ' + inv.customer + "'s bill in the calculator?", function () {
+    function openEditSavedInvoice(inv) {
+        customConfirm('Edit ' + (inv.customer || 'this') + "'s bill in the calculator?", function () {
             billItemsData = JSON.parse(JSON.stringify(inv.items || []));
             editingIndex = -1;
             editingInvoiceId = inv.id;
@@ -1421,22 +1167,232 @@
             editingInvoiceBhada = inv.carriageCharge || 0;
             updateEditingBanner();
             renderBillList();
-            closeHistory();
+            historyModal.style.display = 'none';
         });
     }
 
-    function reprintInvoice(id, isThermal) {
-        const inv = invoiceHistory.find(function (i) { return i.id === id; });
-        if (inv) generatePDF(inv, isThermal);
+    function renderHistory() {
+        const query = historySearch.value.trim().toLowerCase();
+        historyList.innerHTML = '';
+
+        if (invoiceHistory.length === 0) {
+            historyList.innerHTML = '<div style="text-align: center; color: #86868b; padding: 25px;">No saved invoices yet.</div>';
+            return;
+        }
+
+        if (selectedCustomerFolder) {
+            const bills = invoiceHistory.filter(function (inv) {
+                return inv.customer === selectedCustomerFolder &&
+                    (query === '' || (inv.date && inv.date.toLowerCase().includes(query)) || String(inv.total).includes(query));
+            });
+            renderInvoiceCards(bills);
+            return;
+        }
+
+        if (currentHistoryTab === 'customers') {
+            const grouped = {};
+            invoiceHistory.forEach(function (inv) {
+                const cname = inv.customer || 'Walk-in';
+                if (!grouped[cname]) grouped[cname] = { count: 0, totalSpent: 0, lastDate: inv.date || '' };
+                grouped[cname].count += 1;
+                grouped[cname].totalSpent += (parseFloat(inv.total) || 0);
+            });
+
+            const names = Object.keys(grouped).filter(function (name) {
+                return query === '' || name.toLowerCase().includes(query);
+            });
+
+            if (names.length === 0) {
+                historyList.innerHTML = '<div style="text-align: center; color: #86868b; padding: 25px;">No matching customers found.</div>';
+                return;
+            }
+
+            names.forEach(function (name) {
+                const data = grouped[name];
+                const div = document.createElement('div');
+                div.className = 'history-item';
+
+                const info = document.createElement('div');
+                info.className = 'hist-info';
+                info.innerHTML =
+                    '<strong>👤 ' + escapeHtml(name) + '</strong>' +
+                    '<small>' + data.count + ' Bill(s) • Total: ₹' + data.totalSpent.toFixed(2) + ' • Last: ' + data.lastDate + '</small>';
+                info.addEventListener('click', function () {
+                    selectedCustomerFolder = name;
+                    updateHistoryTabsUI();
+                    renderHistory();
+                });
+
+                const openBtn = document.createElement('button');
+                openBtn.type = 'button';
+                openBtn.className = 'btn-small btn-history';
+                openBtn.innerText = 'Open';
+                openBtn.addEventListener('click', function () {
+                    selectedCustomerFolder = name;
+                    updateHistoryTabsUI();
+                    renderHistory();
+                });
+
+                div.appendChild(info);
+                div.appendChild(openBtn);
+                historyList.appendChild(div);
+            });
+            return;
+        }
+
+        const filtered = invoiceHistory.filter(function (inv) {
+            return query === '' ||
+                (inv.customer && inv.customer.toLowerCase().includes(query)) ||
+                (inv.date && inv.date.toLowerCase().includes(query));
+        });
+        renderInvoiceCards(filtered);
     }
 
-    function deleteInvoice(id) {
-        customConfirm('Delete this saved invoice permanently?', function () {
-            invoiceHistory = invoiceHistory.filter(function (i) { return i.id !== id; });
-            persistData();
-            renderHistory();
+    // Bind All Button Events Cleanly
+    document.querySelectorAll('.num-btn[data-num]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            addNumber(btn.getAttribute('data-num'));
         });
+    });
+
+    priceBox.addEventListener('click', function () { setActive('price'); });
+    qtyBox.addEventListener('click', function () { setActive('qty'); });
+    document.getElementById('enterBtn').addEventListener('click', handleEnter);
+
+    // Hold-to-delete Backspace (Pointer events work cleanly on both Android & iPhone)
+    const backspaceBtn = document.getElementById('backspaceBtn');
+    let delTimeout = null;
+    let delInterval = null;
+
+    function stopDelete() {
+        clearTimeout(delTimeout);
+        clearInterval(delInterval);
     }
+
+    backspaceBtn.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        backspace();
+        delTimeout = setTimeout(function () {
+            delInterval = setInterval(function () {
+                backspace();
+                playClickSound();
+            }, 100);
+        }, 400);
+    });
+    backspaceBtn.addEventListener('pointerup', stopDelete);
+    backspaceBtn.addEventListener('pointerleave', stopDelete);
+    backspaceBtn.addEventListener('pointercancel', stopDelete);
+
+    deleteItemBtn.addEventListener('click', function () {
+        if (editingIndex >= 0) {
+            billItemsData.splice(editingIndex, 1);
+            editingIndex = -1;
+            priceInput = '';
+            qtyInput = '';
+            itemNameInput.value = '';
+            deleteItemBtn.style.display = 'none';
+            updateInputDisplay();
+            renderBillList();
+        }
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', function () {
+        if (billItemsData.length === 0 && !editingInvoiceId) return;
+        customConfirm('Clear all items from the current bill?', function () {
+            billItemsData = [];
+            editingIndex = -1;
+            editingInvoiceId = null;
+            editingInvoiceCustomer = '';
+            editingInvoiceBhada = 0;
+            priceInput = '';
+            qtyInput = '';
+            itemNameInput.value = '';
+            deleteItemBtn.style.display = 'none';
+            updateEditingBanner();
+            updateInputDisplay();
+            renderBillList();
+        });
+    });
+
+    document.getElementById('saveBtn').addEventListener('click', function () {
+        if (billItemsData.length === 0) {
+            customAlert('Add at least one item before saving.');
+            return;
+        }
+        document.getElementById('saveModalTitle').innerText = editingInvoiceId ? 'Update & Print Invoice' : 'Save & Print Invoice';
+        modalCustomerName.value = editingInvoiceId ? editingInvoiceCustomer : '';
+        modalCarriageCharge.value = (editingInvoiceId && editingInvoiceBhada > 0) ? editingInvoiceBhada : '';
+        customerSuggestions.style.display = 'none';
+        updateSavePreview();
+        saveModal.style.display = 'flex';
+    });
+
+    modalCustomerName.addEventListener('input', showCustomerSuggestions);
+    modalCustomerName.addEventListener('focus', showCustomerSuggestions);
+    modalCarriageCharge.addEventListener('input', updateSavePreview);
+    document.getElementById('printThermalBtn').addEventListener('click', function () { executeSave(true); });
+    document.getElementById('printA4Btn').addEventListener('click', function () { executeSave(false); });
+    document.getElementById('cancelSaveBtn').addEventListener('click', function () {
+        saveModal.style.display = 'none';
+        customerSuggestions.style.display = 'none';
+    });
+
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('.autocomplete-wrapper')) {
+            customerSuggestions.style.display = 'none';
+        }
+    });
+
+    document.getElementById('historyBtn').addEventListener('click', function () {
+        historySearch.value = '';
+        selectedCustomerFolder = null;
+        currentHistoryTab = 'customers';
+        updateHistoryTabsUI();
+        renderHistory();
+        historyModal.style.display = 'flex';
+    });
+
+    document.getElementById('closeHistoryBtn').addEventListener('click', function () {
+        historyModal.style.display = 'none';
+    });
+
+    historySearch.addEventListener('input', renderHistory);
+
+    tabCustomers.addEventListener('click', function () {
+        currentHistoryTab = 'customers';
+        selectedCustomerFolder = null;
+        updateHistoryTabsUI();
+        renderHistory();
+    });
+
+    tabAll.addEventListener('click', function () {
+        currentHistoryTab = 'all';
+        selectedCustomerFolder = null;
+        updateHistoryTabsUI();
+        renderHistory();
+    });
+
+    document.getElementById('backToCustomersBtn').addEventListener('click', function () {
+        selectedCustomerFolder = null;
+        updateHistoryTabsUI();
+        renderHistory();
+    });
+
+    document.getElementById('alertOkBtn').addEventListener('click', function () {
+        alertModal.style.display = 'none';
+    });
+
+    document.getElementById('confirmCancelBtn').addEventListener('click', function () {
+        confirmModal.style.display = 'none';
+        confirmCallback = null;
+    });
+
+    document.getElementById('confirmYesBtn').addEventListener('click', function () {
+        if (confirmCallback) confirmCallback();
+        confirmModal.style.display = 'none';
+        confirmCallback = null;
+    });
+})();
 </script>
 
 </body>
