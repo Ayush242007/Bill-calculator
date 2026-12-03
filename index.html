@@ -39,6 +39,11 @@
         border-bottom: 1px solid rgba(255,255,255,0.06);
     }
     .header h2 { margin: 0; font-size: 20px; font-weight: 600; }
+    .editing-badge {
+        display: none; background: rgba(212,175,55,0.18); color: var(--primary);
+        font-size: 11px; padding: 4px 10px; border-radius: 6px; font-weight: 600;
+        text-align: center; margin: 6px 15px 0;
+    }
     .btn-small {
         padding: 8px 12px; border-radius: 8px; border: none; font-weight: 600;
         color: #fff; cursor: pointer; font-size: 12px; margin-left: 5px;
@@ -167,7 +172,7 @@
     .hist-info { flex: 1; cursor: pointer; }
     .hist-info strong { font-size: 15px; color: var(--text); }
     .hist-info small { color: var(--muted); display: block; margin-top: 4px; font-size: 12px; }
-    .hist-actions { display: flex; gap: 6px; }
+    .hist-actions { display: flex; gap: 5px; }
 
     .autocomplete-wrapper { position: relative; width: 100%; margin-bottom: 14px; }
     .suggestions-box {
@@ -197,6 +202,8 @@
             <button class="btn-small btn-clear" onclick="requestClearBill()">Clear</button>
         </div>
     </div>
+
+    <div id="editingBillBanner" class="editing-badge"></div>
 
     <div class="table-header">
         <div>SR</div><div>DETAILS</div><div>PRICE</div><div>QTY</div><div>TOTAL</div>
@@ -247,7 +254,7 @@
 
         <button class="num-btn" onclick="addNumber('.')">.</button>
         <button class="num-btn" onclick="addNumber('0')">0</button>
-        <button class="num-btn btn-delete" onclick="backspace()">⌫</button>
+        <button class="num-btn btn-delete" id="backspaceBtn">⌫</button>
     </div>
 
     <!-- History Modal -->
@@ -275,7 +282,7 @@
     <!-- Save Modal -->
     <div id="saveModal" class="modal">
         <div class="modal-content" style="padding:20px;">
-            <h3 style="margin-top:0; color:var(--primary);">Save & Print Invoice</h3>
+            <h3 style="margin-top:0; color:var(--primary);" id="saveModalTitle">Save & Print Invoice</h3>
 
             <p style="color:var(--muted); font-size:13px; margin:0 0 5px;">Customer Name:</p>
             <div class="autocomplete-wrapper">
@@ -328,19 +335,56 @@
         navigator.serviceWorker.register('./sw.js').catch(function() {});
     }
 
+    // --- Click Sound Generator ---
+    let audioCtx = null;
+    function playClickSound() {
+        try {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) audioCtx = new AudioContextClass();
+            }
+            if (!audioCtx) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.05);
+
+            gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+
+            osc.start(audioCtx.currentTime);
+            osc.stop(audioCtx.currentTime + 0.05);
+        } catch (e) {}
+    }
+
+    document.body.addEventListener('pointerdown', function(e) {
+        if (e.target.closest('button, .input-box, .bill-item, .hist-info, .close, .suggestion-item')) {
+            playClickSound();
+        }
+    });
+
     let activeField = 'price';
     let priceInput = '';
     let qtyInput = '';
     let grandTotal = 0;
     let billItemsData = [];
     let editingIndex = -1;
+    let editingInvoiceId = null;
+    let editingInvoiceCustomer = '';
+    let editingInvoiceBhada = 0;
     let confirmCallback = null;
     let invoiceHistory = [];
     let savedCustomers = [];
     let currentHistoryTab = 'customers';
     let selectedCustomerFolder = null;
 
-    // Safely load old or new localStorage data
+    // Safely load localStorage data
     try {
         const rawHist = JSON.parse(localStorage.getItem('quickBillHistory'));
         if (Array.isArray(rawHist)) invoiceHistory = rawHist;
@@ -365,6 +409,31 @@
         } catch (e) {}
     }
 
+    // --- Hold to Delete Backspace ---
+    const backspaceBtn = document.getElementById('backspaceBtn');
+    let deleteInterval, deleteTimeout;
+
+    function startDelete(e) {
+        if (e.type === 'touchstart') e.preventDefault();
+        backspace();
+        deleteTimeout = setTimeout(function() {
+            deleteInterval = setInterval(function() {
+                backspace();
+                playClickSound();
+            }, 100);
+        }, 400);
+    }
+    function stopDelete() {
+        clearTimeout(deleteTimeout);
+        clearInterval(deleteInterval);
+    }
+    backspaceBtn.addEventListener('mousedown', startDelete);
+    backspaceBtn.addEventListener('touchstart', startDelete, { passive: false });
+    backspaceBtn.addEventListener('mouseup', stopDelete);
+    backspaceBtn.addEventListener('mouseleave', stopDelete);
+    backspaceBtn.addEventListener('touchend', stopDelete);
+    backspaceBtn.addEventListener('touchcancel', stopDelete);
+
     function customAlert(msg) {
         document.getElementById('alertMessage').innerText = msg;
         document.getElementById('alertModal').style.display = 'flex';
@@ -375,489 +444,4 @@
     function customConfirm(msg, cb) {
         document.getElementById('confirmMessage').innerText = msg;
         confirmCallback = cb;
-        document.getElementById('confirmModal').style.display = 'flex';
-    }
-    function closeConfirmModal() {
-        document.getElementById('confirmModal').style.display = 'none';
-        confirmCallback = null;
-    }
-    function executeConfirm() {
-        if (confirmCallback) confirmCallback();
-        closeConfirmModal();
-    }
-
-    function setActive(field) {
-        activeField = field;
-        document.getElementById('priceBox').classList.toggle('active', field === 'price');
-        document.getElementById('qtyBox').classList.toggle('active', field === 'qty');
-    }
-
-    function updateInputDisplay() {
-        document.getElementById('priceValue').innerText = priceInput;
-        document.getElementById('pricePlaceholder').style.display = priceInput ? 'none' : 'inline';
-        document.getElementById('qtyValue').innerText = qtyInput;
-        document.getElementById('qtyPlaceholder').style.display = qtyInput ? 'none' : 'inline';
-    }
-
-    function addNumber(num) {
-        if (activeField === 'price') {
-            if (num === '.' && priceInput.includes('.')) return;
-            priceInput += num;
-        } else {
-            if (num === '.' && qtyInput.includes('.')) return;
-            qtyInput += num;
-        }
-        updateInputDisplay();
-    }
-
-    function backspace() {
-        if (activeField === 'price') priceInput = priceInput.slice(0, -1);
-        else qtyInput = qtyInput.slice(0, -1);
-        updateInputDisplay();
-    }
-
-    function handleEnter() {
-        if (activeField === 'price' && priceInput !== '' && qtyInput === '') {
-            setActive('qty');
-            return;
-        }
-        const price = parseFloat(priceInput);
-        const qty = qtyInput === '' ? 1 : parseFloat(qtyInput);
-
-        if (isNaN(price) || price <= 0) {
-            customAlert("Please enter a valid price.");
-            return;
-        }
-        if (isNaN(qty) || qty <= 0) {
-            customAlert("Please enter a valid quantity.");
-            return;
-        }
-
-        const nameInput = document.getElementById('itemNameInput');
-        const name = nameInput.value.trim() || ('Item ' + (editingIndex >= 0 ? editingIndex + 1 : billItemsData.length + 1));
-        const total = parseFloat((price * qty).toFixed(2));
-
-        if (editingIndex >= 0) {
-            billItemsData[editingIndex] = { name, price, qty, total };
-            editingIndex = -1;
-            document.getElementById('deleteItemBtn').style.display = 'none';
-        } else {
-            billItemsData.push({ name, price, qty, total });
-        }
-
-        priceInput = '';
-        qtyInput = '';
-        nameInput.value = '';
-        setActive('price');
-        updateInputDisplay();
-        renderBillList();
-    }
-
-    function renderBillList() {
-        const list = document.getElementById('billList');
-        list.innerHTML = '';
-        grandTotal = 0;
-
-        if (billItemsData.length === 0) {
-            list.innerHTML = '<div style="text-align:center; padding:20px; color:#666; font-size:12px;">Items will appear here.<br>Tap on any item to edit it.</div>';
-            document.getElementById('grandTotal').innerText = '₹0';
-            return;
-        }
-
-        billItemsData.forEach(function(item, index) {
-            grandTotal += item.total;
-            const row = document.createElement('div');
-            row.className = 'bill-item' + (index === editingIndex ? ' editing' : '');
-            row.onclick = function() { editItem(index); };
-            row.innerHTML =
-                '<div>' + (index + 1) + '</div>' +
-                '<div>' + item.name + '</div>' +
-                '<div>₹' + item.price + '</div>' +
-                '<div>' + item.qty + '</div>' +
-                '<div>₹' + item.total + '</div>';
-            list.appendChild(row);
-        });
-
-        grandTotal = parseFloat(grandTotal.toFixed(2));
-        document.getElementById('grandTotal').innerText = '₹' + grandTotal;
-        list.scrollTop = list.scrollHeight;
-    }
-
-    function editItem(index) {
-        const item = billItemsData[index];
-        editingIndex = index;
-        document.getElementById('itemNameInput').value = item.name;
-        priceInput = String(item.price);
-        qtyInput = String(item.qty);
-        document.getElementById('deleteItemBtn').style.display = 'inline-block';
-        setActive('price');
-        updateInputDisplay();
-        renderBillList();
-    }
-
-    function deleteCurrentItem() {
-        if (editingIndex >= 0) {
-            billItemsData.splice(editingIndex, 1);
-            editingIndex = -1;
-            priceInput = '';
-            qtyInput = '';
-            document.getElementById('itemNameInput').value = '';
-            document.getElementById('deleteItemBtn').style.display = 'none';
-            updateInputDisplay();
-            renderBillList();
-        }
-    }
-
-    function requestClearBill() {
-        if (billItemsData.length === 0) return;
-        customConfirm("Clear all items from the current bill?", function() {
-            billItemsData = [];
-            editingIndex = -1;
-            priceInput = '';
-            qtyInput = '';
-            document.getElementById('itemNameInput').value = '';
-            document.getElementById('deleteItemBtn').style.display = 'none';
-            updateInputDisplay();
-            renderBillList();
-        });
-    }
-
-    // --- Save Modal, Auto-Suggest & Bhada ---
-    function openSaveModal() {
-        if (billItemsData.length === 0) {
-            customAlert("Add at least one item before saving.");
-            return;
-        }
-        document.getElementById('modalCustomerName').value = '';
-        document.getElementById('modalCarriageCharge').value = '';
-        document.getElementById('customerSuggestions').style.display = 'none';
-        updateSavePreview();
-        document.getElementById('saveModal').style.display = 'flex';
-    }
-
-    function closeSaveModal() {
-        document.getElementById('saveModal').style.display = 'none';
-        document.getElementById('customerSuggestions').style.display = 'none';
-    }
-
-    function updateSavePreview() {
-        const bhada = parseFloat(document.getElementById('modalCarriageCharge').value) || 0;
-        const finalTotal = parseFloat((grandTotal + bhada).toFixed(2));
-        document.getElementById('modalFinalTotal').innerText = '₹' + finalTotal;
-    }
-
-    function showCustomerSuggestions() {
-        const input = document.getElementById('modalCustomerName').value.trim().toLowerCase();
-        const box = document.getElementById('customerSuggestions');
-        box.innerHTML = '';
-
-        const matches = savedCustomers.filter(function(name) {
-            return input === '' || name.toLowerCase().includes(input);
-        });
-
-        if (matches.length === 0) {
-            box.style.display = 'none';
-            return;
-        }
-
-        matches.forEach(function(name) {
-            const div = document.createElement('div');
-            div.className = 'suggestion-item';
-            div.innerText = name;
-            div.onclick = function() {
-                document.getElementById('modalCustomerName').value = name;
-                box.style.display = 'none';
-            };
-            box.appendChild(div);
-        });
-        box.style.display = 'block';
-    }
-
-    function executeSave(isThermal) {
-        let customerName = document.getElementById('modalCustomerName').value.trim();
-        const carriageCharge = parseFloat(document.getElementById('modalCarriageCharge').value) || 0;
-        const finalTotal = parseFloat((grandTotal + carriageCharge).toFixed(2));
-
-        if (!customerName) {
-            customerName = 'Walk-in #' + (invoiceHistory.length + 1);
-        } else {
-            const existing = savedCustomers.find(function(c) {
-                return c.toLowerCase() === customerName.toLowerCase();
-            });
-            if (existing) {
-                customerName = existing;
-            } else {
-                savedCustomers.push(customerName);
-                savedCustomers.sort();
-            }
-        }
-
-        const now = new Date();
-        const invoice = {
-            id: Date.now(),
-            customer: customerName,
-            date: now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
-            time: now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
-            items: JSON.parse(JSON.stringify(billItemsData)),
-            subtotal: grandTotal,
-            carriageCharge: carriageCharge,
-            total: finalTotal
-        };
-
-        invoiceHistory.unshift(invoice);
-        persistData();
-        closeSaveModal();
-        generatePDF(invoice, isThermal);
-
-        billItemsData = [];
-        editingIndex = -1;
-        renderBillList();
-    }
-
-    function generatePDF(invoice, isThermal) {
-        if (typeof html2pdf === 'undefined') return;
-        const container = document.createElement('div');
-        container.style.color = '#000';
-        container.style.background = '#fff';
-        container.style.fontFamily = 'Arial, sans-serif';
-
-        let rowsHtml = '';
-        invoice.items.forEach(function(item, i) {
-            rowsHtml += '<tr>' +
-                '<td style="padding:4px 2px; border-bottom:1px dashed #ccc;">' + (i + 1) + '</td>' +
-                '<td style="padding:4px 2px; border-bottom:1px dashed #ccc;">' + item.name + '</td>' +
-                '<td style="padding:4px 2px; text-align:right; border-bottom:1px dashed #ccc;">' + item.price + '</td>' +
-                '<td style="padding:4px 2px; text-align:right; border-bottom:1px dashed #ccc;">' + item.qty + '</td>' +
-                '<td style="padding:4px 2px; text-align:right; border-bottom:1px dashed #ccc;">' + item.total + '</td>' +
-                '</tr>';
-        });
-
-        const bhadaRow = invoice.carriageCharge > 0
-            ? '<div style="display:flex; justify-content:space-between; margin-top:4px;"><span>Carriage / Bhada:</span><span>₹' + invoice.carriageCharge + '</span></div>'
-            : '';
-
-        if (isThermal) {
-            container.style.width = '54mm';
-            container.style.padding = '5px';
-            container.style.fontSize = '11px';
-            container.innerHTML =
-                '<div style="text-align:center; font-weight:bold; font-size:14px; margin-bottom:4px;">QUICK BILL RECEIPT</div>' +
-                '<div style="font-size:10px; text-align:center; margin-bottom:8px;">' + invoice.date + ' | ' + invoice.time + '</div>' +
-                '<div style="margin-bottom:6px;"><strong>Customer:</strong> ' + invoice.customer + '</div>' +
-                '<table style="width:100%; border-collapse:collapse; font-size:10px;">' +
-                '<thead><tr style="border-bottom:1px solid #000;"><th style="text-align:left;">#</th><th style="text-align:left;">Item</th><th style="text-align:right;">Rate</th><th style="text-align:right;">Qty</th><th style="text-align:right;">Amt</th></tr></thead>' +
-                '<tbody>' + rowsHtml + '</tbody></table>' +
-                '<div style="margin-top:8px; border-top:1px solid #000; padding-top:6px;">' +
-                '<div style="display:flex; justify-content:space-between;"><span>Subtotal:</span><span>₹' + invoice.subtotal + '</span></div>' +
-                bhadaRow +
-                '<div style="display:flex; justify-content:space-between; font-weight:bold; font-size:13px; margin-top:5px;"><span>Grand Total:</span><span>₹' + invoice.total + '</span></div>' +
-                '</div><div style="text-align:center; margin-top:10px; font-size:10px;">Thank you!</div>';
-
-            html2pdf().set({
-                margin: 2,
-                filename: invoice.customer + '_' + invoice.id + '_thermal.pdf',
-                html2canvas: { scale: 2 },
-                jsPDF: { unit: 'mm', format: [58, 150], orientation: 'portrait' }
-            }).from(container).save();
-        } else {
-            container.style.padding = '25px';
-            container.style.fontSize = '14px';
-            container.innerHTML =
-                '<div style="display:flex; justify-content:space-between; border-bottom:2px solid #000; padding-bottom:10px; margin-bottom:15px;">' +
-                '<div><h2 style="margin:0;">INVOICE</h2><small>' + invoice.date + ' at ' + invoice.time + '</small></div>' +
-                '<div style="text-align:right;"><strong>Customer:</strong><br>' + invoice.customer + '</div></div>' +
-                '<table style="width:100%; border-collapse:collapse; margin-bottom:20px;">' +
-                '<thead><tr style="background:#f0f0f0; border-bottom:2px solid #000;"><th style="padding:8px; text-align:left;">SR</th><th style="padding:8px; text-align:left;">Details</th><th style="padding:8px; text-align:right;">Price</th><th style="padding:8px; text-align:right;">Qty</th><th style="padding:8px; text-align:right;">Total</th></tr></thead>' +
-                '<tbody>' + rowsHtml + '</tbody></table>' +
-                '<div style="width:240px; margin-left:auto; border-top:2px solid #000; padding-top:10px;">' +
-                '<div style="display:flex; justify-content:space-between;"><span>Subtotal:</span><span>₹' + invoice.subtotal + '</span></div>' +
-                bhadaRow +
-                '<div style="display:flex; justify-content:space-between; font-weight:bold; font-size:18px; margin-top:8px;"><span>Grand Total:</span><span>₹' + invoice.total + '</span></div></div>';
-
-            html2pdf().set({
-                margin: 10,
-                filename: invoice.customer + '_' + invoice.id + '_A4.pdf',
-                html2canvas: { scale: 2 },
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-            }).from(container).save();
-        }
-    }
-
-    // --- History, Search & Customer Tabs ---
-    function openHistory() {
-        document.getElementById('historySearch').value = '';
-        selectedCustomerFolder = null;
-        currentHistoryTab = 'customers';
-        updateHistoryTabsUI();
-        renderHistory();
-        document.getElementById('historyModal').style.display = 'flex';
-    }
-    function closeHistory() {
-        document.getElementById('historyModal').style.display = 'none';
-    }
-    function switchHistoryTab(tab) {
-        currentHistoryTab = tab;
-        selectedCustomerFolder = null;
-        updateHistoryTabsUI();
-        renderHistory();
-    }
-    function openCustomerFolder(name) {
-        selectedCustomerFolder = name;
-        updateHistoryTabsUI();
-        renderHistory();
-    }
-    function exitCustomerFolder() {
-        selectedCustomerFolder = null;
-        updateHistoryTabsUI();
-        renderHistory();
-    }
-    function updateHistoryTabsUI() {
-        document.getElementById('tabCustomers').classList.toggle('active', currentHistoryTab === 'customers');
-        document.getElementById('tabAll').classList.toggle('active', currentHistoryTab === 'all');
-        const backBar = document.getElementById('customerBackBar');
-        const tabsBar = document.getElementById('historyTabs');
-        if (selectedCustomerFolder) {
-            backBar.style.display = 'flex';
-            tabsBar.style.display = 'none';
-            document.getElementById('selectedCustomerTitle').innerText = '📁 ' + selectedCustomerFolder;
-        } else {
-            backBar.style.display = 'none';
-            tabsBar.style.display = 'flex';
-        }
-    }
-
-    function renderHistory() {
-        const list = document.getElementById('historyList');
-        const query = document.getElementById('historySearch').value.trim().toLowerCase();
-        list.innerHTML = '';
-
-        if (invoiceHistory.length === 0) {
-            list.innerHTML = '<div style="text-align:center; color:#86868b; padding:25px;">No saved invoices yet.</div>';
-            return;
-        }
-
-        if (selectedCustomerFolder) {
-            const bills = invoiceHistory.filter(function(inv) {
-                return inv.customer === selectedCustomerFolder &&
-                    (query === '' || (inv.date && inv.date.toLowerCase().includes(query)) || String(inv.total).includes(query));
-            });
-            renderInvoiceCards(bills, list);
-            return;
-        }
-
-        if (currentHistoryTab === 'customers') {
-            const grouped = {};
-            invoiceHistory.forEach(function(inv) {
-                const cname = inv.customer || 'Unknown';
-                if (!grouped[cname]) grouped[cname] = { count: 0, totalSpent: 0, lastDate: inv.date || '' };
-                grouped[cname].count += 1;
-                grouped[cname].totalSpent += (parseFloat(inv.total) || 0);
-            });
-
-            const names = Object.keys(grouped).filter(function(name) {
-                return query === '' || name.toLowerCase().includes(query);
-            });
-
-            if (names.length === 0) {
-                list.innerHTML = '<div style="text-align:center; color:#86868b; padding:25px;">No matching customers found.</div>';
-                return;
-            }
-
-            names.forEach(function(name) {
-                const data = grouped[name];
-                const div = document.createElement('div');
-                div.className = 'history-item';
-
-                const info = document.createElement('div');
-                info.className = 'hist-info';
-                info.onclick = function() { openCustomerFolder(name); };
-                info.innerHTML = '<strong>👤 ' + name + '</strong><small>' + data.count + ' Bill(s) • Total: ₹' + data.totalSpent.toFixed(2) + ' • Last: ' + data.lastDate + '</small>';
-
-                const actions = document.createElement('div');
-                actions.className = 'hist-actions';
-                const btn = document.createElement('button');
-                btn.className = 'btn-small btn-history';
-                btn.innerText = 'Open';
-                btn.onclick = function() { openCustomerFolder(name); };
-                actions.appendChild(btn);
-
-                div.appendChild(info);
-                div.appendChild(actions);
-                list.appendChild(div);
-            });
-            return;
-        }
-
-        const filtered = invoiceHistory.filter(function(inv) {
-            return query === '' ||
-                (inv.customer && inv.customer.toLowerCase().includes(query)) ||
-                (inv.date && inv.date.toLowerCase().includes(query));
-        });
-        renderInvoiceCards(filtered, list);
-    }
-
-    function renderInvoiceCards(invoices, container) {
-        if (invoices.length === 0) {
-            container.innerHTML = '<div style="text-align:center; color:#86868b; padding:25px;">No matching bills found.</div>';
-            return;
-        }
-
-        invoices.forEach(function(inv) {
-            const bhadaText = inv.carriageCharge > 0 ? ' (incl. ₹' + inv.carriageCharge + ' Bhada)' : '';
-            const div = document.createElement('div');
-            div.className = 'history-item';
-
-            const info = document.createElement('div');
-            info.className = 'hist-info';
-            info.onclick = function() { loadInvoiceToBill(inv.id); };
-            info.innerHTML = '<strong>' + (inv.customer || 'Walk-in') + ' — ₹' + inv.total + '</strong><small>' + (inv.date || '') + ' • ' + (inv.time || '') + bhadaText + '</small>';
-
-            const actions = document.createElement('div');
-            actions.className = 'hist-actions';
-
-            const printBtn = document.createElement('button');
-            printBtn.className = 'btn-small';
-            printBtn.style.background = 'var(--primary)';
-            printBtn.style.color = '#000';
-            printBtn.innerText = '🖨️';
-            printBtn.onclick = function() { reprintInvoice(inv.id, true); };
-
-            const delBtn = document.createElement('button');
-            delBtn.className = 'btn-small btn-clear';
-            delBtn.innerText = '🗑️';
-            delBtn.onclick = function() { deleteInvoice(inv.id); };
-
-            actions.appendChild(printBtn);
-            actions.appendChild(delBtn);
-            div.appendChild(info);
-            div.appendChild(actions);
-            container.appendChild(div);
-        });
-    }
-
-    function loadInvoiceToBill(id) {
-        const inv = invoiceHistory.find(function(i) { return i.id === id; });
-        if (!inv) return;
-        customConfirm("Load " + inv.customer + "'s bill into the calculator?", function() {
-            billItemsData = JSON.parse(JSON.stringify(inv.items || []));
-            editingIndex = -1;
-            renderBillList();
-            closeHistory();
-        });
-    }
-
-    function reprintInvoice(id, isThermal) {
-        const inv = invoiceHistory.find(function(i) { return i.id === id; });
-        if (inv) generatePDF(inv, isThermal);
-    }
-
-    function deleteInvoice(id) {
-        customConfirm("Delete this saved invoice permanently?", function() {
-            invoiceHistory = invoiceHistory.filter(function(i) { return i.id !== id; });
-            persistData();
-            renderHistory();
-        });
-    }
-</script>
-</body>
-</html>
+        document.getElementById('confirmModal
