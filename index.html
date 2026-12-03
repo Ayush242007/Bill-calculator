@@ -1,196 +1,592 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0f1115">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
-<title>Quick Bill Calculator</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<style>
-    :root {
-        --bg: #0f1115;
-        --app: #181b21;
-        --primary: #d4af37;
-        --text: #f5f5f7;
-        --muted: #86868b;
-        --surface: #22262f;
-        --surface-hover: #2a2f3a;
-        --danger: #ff453a;
-        --success: #32d74b;
-        --info: #0a84ff;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-        margin: 0; padding: 0; background: var(--bg); color: var(--text);
-        font-family: 'Inter', -apple-system, sans-serif;
-        display: flex; justify-content: center; touch-action: manipulation;
-    }
-    .app-container {
-        width: 100%; max-width: 400px; height: 100vh; background: var(--app);
-        display: flex; flex-direction: column; position: relative;
-        box-shadow: 0 0 20px rgba(0,0,0,0.5);
-    }
-    .header {
-        display: flex; justify-content: space-between; align-items: center;
-        padding: 18px 15px; background: rgba(24,27,33,0.9);
-        border-bottom: 1px solid rgba(255,255,255,0.06);
-    }
-    .header h2 { margin: 0; font-size: 20px; font-weight: 600; }
-    .editing-badge {
-        display: none; background: rgba(212,175,55,0.18); color: var(--primary);
-        font-size: 11px; padding: 4px 10px; border-radius: 6px; font-weight: 600;
-        text-align: center; margin: 6px 15px 0;
-    }
-    .btn-small {
-        padding: 8px 12px; border-radius: 8px; border: none; font-weight: 600;
-        color: #fff; cursor: pointer; font-size: 12px; margin-left: 5px;
-    }
-    .btn-small:active { transform: scale(0.95); opacity: 0.85; }
-    .btn-clear { background: rgba(255,69,58,0.15); color: var(--danger); }
-    .btn-history { background: rgba(10,132,255,0.15); color: var(--info); }
-    .btn-thermal {
-        background: var(--primary); color: #000; font-size: 14px; padding: 12px;
-        width: 100%; margin: 0 0 10px 0; border-radius: 12px;
-    }
-    .btn-a4 {
-        background: var(--success); color: #fff; font-size: 14px; padding: 12px;
-        width: 100%; margin: 0; border-radius: 12px;
-    }
-    .btn-ok {
-        background: var(--primary); color: #000; font-size: 14px; padding: 10px 25px;
-        border: none; border-radius: 8px; font-weight: 600; cursor: pointer;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f1115">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <title>Quick Bill Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #0f1115;
+            --app-bg: #181b21;
+            --primary: #d4af37;
+            --primary-hover: #b5952f;
+            --text-main: #f5f5f7;
+            --text-muted: #86868b;
+            --surface: #22262f;
+            --surface-hover: #2a2f3a;
+            --danger: #ff453a;
+            --success: #32d74b;
+            --info: #0a84ff;
+        }
 
-    .table-header {
-        display: flex; background: var(--surface); padding: 11px 5px;
-        font-weight: 600; font-size: 11px; color: var(--muted);
-        letter-spacing: 1px; text-transform: uppercase;
-    }
-    .table-header div { flex: 1; text-align: center; }
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
 
-    .bill-list {
-        flex-grow: 1; overflow-y: auto; padding: 10px; font-size: 14px;
-    }
-    .bill-item {
-        display: flex; align-items: center; padding: 12px 0; cursor: pointer;
-        border-bottom: 1px solid rgba(255,255,255,0.04); border-radius: 8px;
-    }
-    .bill-item.editing { background: var(--surface); border-left: 3px solid var(--primary); }
-    .bill-item div {
-        flex: 1; text-align: center; overflow: hidden;
-        text-overflow: ellipsis; white-space: nowrap; font-weight: 500;
-    }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            display: flex;
+            justify-content: center;
+            touch-action: manipulation;
+        }
 
-    .total-bar {
-        background: var(--surface); padding: 14px 20px; display: flex;
-        justify-content: space-between; font-size: 20px; font-weight: 700;
-        color: var(--primary); border-top: 1px solid rgba(255,255,255,0.06);
-    }
+        .app-container {
+            width: 100%;
+            max-width: 400px;
+            background-color: var(--app-bg);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
 
-    .input-section { padding: 12px 15px 5px; display: flex; flex-direction: column; gap: 10px; }
-    .item-name-row { display: flex; gap: 8px; width: 100%; }
-    .item-name-input {
-        flex: 1; background: var(--surface); border: 1px solid rgba(255,255,255,0.08);
-        border-radius: 12px; padding: 13px 14px; font-size: 15px; color: var(--text); outline: none;
-    }
-    .item-name-input:focus { border-color: var(--primary); }
-    .price-qty-row { display: flex; gap: 10px; }
-    .input-box {
-        flex: 1; background: var(--surface); border: 1px solid rgba(255,255,255,0.08);
-        border-radius: 12px; padding: 14px; font-size: 18px; font-weight: 600;
-        color: var(--text); cursor: pointer; display: flex; align-items: center;
-    }
-    .input-box.active { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
-    .placeholder { color: var(--muted); font-size: 14px; font-weight: 400; }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 15px;
+            background-color: rgba(24, 27, 33, 0.9);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            z-index: 10;
+        }
 
-    .numpad {
-        display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
-        padding: 12px 18px 22px; background: var(--app);
-    }
-    .num-btn {
-        background: var(--surface); color: var(--text); border: none; border-radius: 16px;
-        height: 62px; font-size: 24px; font-weight: 500; cursor: pointer;
-        display: flex; justify-content: center; align-items: center;
-        user-select: none; -webkit-user-select: none;
-    }
-    .num-btn:active { background: var(--surface-hover); transform: scale(0.93); }
-    .action-btn {
-        background: var(--primary); color: #000; border: none; font-size: 16px;
-        font-weight: 700; cursor: pointer; display: flex; flex-direction: column;
-        justify-content: center; align-items: center; user-select: none; -webkit-user-select: none;
-    }
-    .action-btn:active { transform: scale(0.93); }
-    .action-btn.save { border-radius: 16px; height: 62px; }
-    .action-btn.enter { grid-column: 4; grid-row: 2 / span 3; border-radius: 22px; }
-    .btn-delete { background: rgba(255,69,58,0.12); color: var(--danger); font-size: 22px; }
+        .header h2 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
 
-    .modal {
-        display: none; position: fixed; z-index: 100; inset: 0;
-        background: rgba(0,0,0,0.65); justify-content: center; align-items: center;
-    }
-    .modal-content {
-        background: var(--app); width: 92%; max-width: 360px; border-radius: 18px;
-        border: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column;
-        max-height: 85vh;
-    }
-    .modal-header {
-        display: flex; justify-content: space-between; align-items: center;
-        padding: 16px 18px; border-bottom: 1px solid rgba(255,255,255,0.06);
-    }
-    .modal-header h3 { margin: 0; color: var(--primary); font-size: 18px; }
-    .close { color: var(--muted); font-size: 26px; cursor: pointer; line-height: 1; }
+        .editing-badge {
+            display: none;
+            background-color: rgba(212, 175, 55, 0.16);
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+            padding: 6px 12px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+        }
 
-    .history-controls { padding: 12px 15px 0; display: flex; flex-direction: column; gap: 10px; }
-    .search-input {
-        width: 100%; background: var(--surface); border: 1px solid rgba(255,255,255,0.08);
-        border-radius: 10px; padding: 10px 12px; font-size: 14px; color: var(--text); outline: none;
-    }
-    .search-input:focus { border-color: var(--primary); }
-    .history-tabs { display: flex; gap: 6px; background: var(--surface); padding: 4px; border-radius: 10px; }
-    .tab-btn {
-        flex: 1; padding: 8px; border: none; border-radius: 8px; background: transparent;
-        color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer;
-    }
-    .tab-btn.active { background: var(--primary); color: #000; }
-    .customer-back-bar {
-        display: none; align-items: center; gap: 10px; padding: 8px 12px;
-        background: rgba(212,175,55,0.12); border-radius: 10px; color: var(--primary);
-        font-size: 13px; font-weight: 600;
-    }
-    .customer-back-btn {
-        background: var(--surface); color: var(--text); border: none;
-        border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .history-list { padding: 14px; overflow-y: auto; }
-    .history-item {
-        display: flex; justify-content: space-between; align-items: center;
-        padding: 13px; background: var(--surface); border-radius: 12px; margin-bottom: 10px;
-    }
-    .hist-info { flex: 1; cursor: pointer; }
-    .hist-info strong { font-size: 15px; color: var(--text); }
-    .hist-info small { color: var(--muted); display: block; margin-top: 4px; font-size: 12px; }
-    .hist-actions { display: flex; gap: 5px; }
+        .btn-small {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s ease;
+            margin-left: 5px;
+        }
 
-    .autocomplete-wrapper { position: relative; width: 100%; margin-bottom: 14px; }
-    .suggestions-box {
-        display: none; position: absolute; top: 100%; left: 0; right: 0;
-        background: var(--surface); border: 1px solid var(--primary); border-top: none;
-        border-radius: 0 0 12px 12px; max-height: 140px; overflow-y: auto; z-index: 200;
-    }
-    .suggestion-item {
-        padding: 10px 14px; font-size: 14px; color: var(--text); cursor: pointer;
-        border-bottom: 1px solid rgba(255,255,255,0.05);
-    }
-    .suggestion-item:active { background: var(--surface-hover); color: var(--primary); }
-    .live-total-preview {
-        display: flex; justify-content: space-between; background: var(--surface);
-        padding: 10px 14px; border-radius: 10px; margin-bottom: 14px;
-        font-size: 14px; font-weight: 600; color: var(--primary);
-    }
-</style>
+        .btn-small:active {
+            transform: scale(0.95);
+            opacity: 0.8;
+        }
+
+        .btn-clear {
+            background-color: rgba(255, 69, 58, 0.15);
+            color: var(--danger);
+        }
+
+        .btn-history {
+            background-color: rgba(10, 132, 255, 0.15);
+            color: var(--info);
+        }
+
+        .btn-thermal {
+            background-color: var(--primary);
+            color: #000;
+            font-size: 14px;
+            padding: 12px;
+            width: 100%;
+            margin: 0 0 10px 0;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.2);
+        }
+
+        .btn-a4 {
+            background-color: var(--success);
+            color: white;
+            font-size: 14px;
+            padding: 12px;
+            width: 100%;
+            margin: 0;
+            border-radius: 12px;
+        }
+
+        .btn-ok {
+            background-color: var(--primary);
+            color: black;
+            font-size: 14px;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .table-header {
+            display: flex;
+            background-color: var(--surface);
+            padding: 12px 5px;
+            font-weight: 600;
+            font-size: 11px;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .table-header div {
+            flex: 1;
+            text-align: center;
+        }
+
+        .bill-list {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 10px;
+            font-size: 14px;
+            touch-action: pan-y;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-5px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .bill-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            animation: fadeIn 0.25s ease-out;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-radius: 8px;
+            margin-bottom: 2px;
+        }
+
+        .bill-item:active {
+            background-color: var(--surface);
+        }
+
+        .bill-item div {
+            flex: 1;
+            text-align: center;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-weight: 500;
+        }
+
+        .bill-item.editing {
+            background-color: var(--surface);
+            border-left: 3px solid var(--primary);
+        }
+
+        .total-bar {
+            background-color: rgba(34, 38, 47, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 20px;
+            font-weight: 700;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--primary);
+        }
+
+        .input-section {
+            padding: 15px 15px 5px 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .item-name-row {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .item-name-input {
+            flex: 1;
+            background-color: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 14px 15px;
+            font-size: 15px;
+            color: var(--text-main);
+            outline: none;
+            transition: all 0.2s ease;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .item-name-input:focus {
+            border-color: var(--primary);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2), 0 0 0 1px var(--primary);
+        }
+
+        .item-name-input::placeholder {
+            color: var(--text-muted);
+            text-align: left;
+            font-weight: 400;
+        }
+
+        .price-qty-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .input-box {
+            flex: 1;
+            background-color: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px 15px;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+        }
+
+        .input-box.active {
+            border-color: var(--primary);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2), 0 0 0 1px var(--primary);
+        }
+
+        .placeholder {
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        .numpad {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            padding: 15px 20px 25px 20px;
+            background-color: var(--app-bg);
+            touch-action: manipulation;
+        }
+
+        .num-btn {
+            background-color: var(--surface);
+            color: var(--text-main);
+            border: none;
+            border-radius: 16px;
+            width: 100%;
+            height: 65px;
+            font-size: 24px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.1s ease;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .num-btn:active {
+            background-color: var(--surface-hover);
+            transform: scale(0.92);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .action-btn {
+            background-color: var(--primary);
+            color: black;
+            border: none;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.1s ease;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.25);
+        }
+
+        .action-btn:active {
+            transform: scale(0.92);
+            box-shadow: 0 1px 2px rgba(212, 175, 55, 0.15);
+        }
+
+        .action-btn.save {
+            border-radius: 16px;
+            width: 100%;
+            height: 65px;
+        }
+
+        .action-btn.enter {
+            grid-column: 4;
+            grid-row: 2 / span 3;
+            height: 100%;
+            width: 100%;
+            border-radius: 24px;
+        }
+
+        .btn-delete {
+            background-color: rgba(255, 69, 58, 0.1);
+            color: var(--danger);
+            font-size: 22px;
+            box-shadow: none;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: var(--app-bg);
+            width: 92%;
+            max-width: 360px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            flex-direction: column;
+            max-height: 85vh;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .close {
+            color: var(--text-muted);
+            font-size: 26px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .close:hover {
+            color: white;
+        }
+
+        /* History Search & Customer Tabs */
+        .history-controls {
+            padding: 12px 15px 0 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .search-input {
+            width: 100%;
+            background-color: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 14px;
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+        }
+
+        .history-tabs {
+            display: flex;
+            gap: 8px;
+            background-color: var(--surface);
+            padding: 4px;
+            border-radius: 10px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary);
+            color: #000;
+        }
+
+        .customer-back-bar {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            background-color: rgba(212, 175, 55, 0.12);
+            border-radius: 10px;
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .customer-back-btn {
+            background: var(--surface);
+            color: var(--text-main);
+            border: none;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .history-list {
+            padding: 15px;
+            overflow-y: auto;
+            touch-action: pan-y;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px;
+            background-color: var(--surface);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .hist-info {
+            flex: 1;
+            cursor: pointer;
+            padding-right: 8px;
+        }
+
+        .hist-info strong {
+            font-size: 15px;
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .hist-info small {
+            color: var(--text-muted);
+            display: block;
+            margin-top: 5px;
+            font-size: 12px;
+        }
+
+        .hist-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        /* Customer Auto-Suggest */
+        .autocomplete-wrapper {
+            position: relative;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .suggestions-box {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background-color: var(--surface);
+            border: 1px solid var(--primary);
+            border-top: none;
+            border-radius: 0 0 12px 12px;
+            max-height: 150px;
+            overflow-y: auto;
+            z-index: 200;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .suggestion-item {
+            padding: 11px 14px;
+            font-size: 14px;
+            color: var(--text-main);
+            cursor: pointer;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+
+        .suggestion-item:active,
+        .suggestion-item:hover {
+            background-color: var(--surface-hover);
+            color: var(--primary);
+        }
+
+        .live-total-preview {
+            display: flex;
+            justify-content: space-between;
+            background-color: var(--surface);
+            padding: 12px 14px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+    </style>
 </head>
 <body>
 
@@ -206,12 +602,16 @@
     <div id="editingBillBanner" class="editing-badge"></div>
 
     <div class="table-header">
-        <div>SR</div><div>DETAILS</div><div>PRICE</div><div>QTY</div><div>TOTAL</div>
+        <div>SR</div>
+        <div>DETAILS</div>
+        <div>PRICE</div>
+        <div>QTY</div>
+        <div>TOTAL</div>
     </div>
 
     <div class="bill-list" id="billList">
-        <div style="text-align:center; padding:20px; color:#666; font-size:12px;">
-            Items will appear here.<br>Tap on any item to edit it.
+        <div style="text-align: center; padding: 20px; color: #666; font-size: 12px;">
+            Items will appear here. <br>Tap on any item to edit it.
         </div>
     </div>
 
@@ -223,7 +623,7 @@
     <div class="input-section">
         <div class="item-name-row">
             <input type="text" class="item-name-input" id="itemNameInput" placeholder="Enter Item Name (Optional)">
-            <button id="deleteItemBtn" class="btn-small btn-clear" style="display:none; padding:0 14px; font-size:16px; margin:0;" onclick="deleteCurrentItem()">🗑️</button>
+            <button id="deleteItemBtn" class="btn-small btn-clear" style="display: none; padding: 0 15px; font-size: 16px; margin: 0;" onclick="deleteCurrentItem()" title="Delete Item">🗑️</button>
         </div>
         <div class="price-qty-row">
             <div class="input-box active" id="priceBox" onclick="setActive('price')">
@@ -281,49 +681,52 @@
 
     <!-- Save Modal -->
     <div id="saveModal" class="modal">
-        <div class="modal-content" style="padding:20px;">
-            <h3 style="margin-top:0; color:var(--primary);" id="saveModalTitle">Save & Print Invoice</h3>
+        <div class="modal-content" style="padding: 20px;">
+            <h3 style="margin-top: 0; color: var(--primary);" id="saveModalTitle">Save & Print Invoice</h3>
 
-            <p style="color:var(--muted); font-size:13px; margin:0 0 5px;">Customer Name:</p>
+            <p style="color: var(--text-muted); font-size: 14px; margin: 0 0 5px 0;">Customer Name:</p>
             <div class="autocomplete-wrapper">
-                <input type="text" id="modalCustomerName" class="item-name-input" style="width:100%;" placeholder="Type or select customer" autocomplete="off" oninput="showCustomerSuggestions()" onfocus="showCustomerSuggestions()">
+                <input type="text" id="modalCustomerName" class="item-name-input" style="width: 100%;" placeholder="Type or select customer" autocomplete="off" oninput="showCustomerSuggestions()" onfocus="showCustomerSuggestions()">
                 <div id="customerSuggestions" class="suggestions-box"></div>
             </div>
 
-            <p style="color:var(--muted); font-size:13px; margin:0 0 5px;">Carriage Charge / Bhada (₹):</p>
-            <input type="number" id="modalCarriageCharge" class="item-name-input" style="margin-bottom:14px; width:100%;" placeholder="0" min="0" oninput="updateSavePreview()">
+            <p style="color: var(--text-muted); font-size: 14px; margin: 0 0 5px 0;">Carriage Charge / Bhada (₹):</p>
+            <input type="number" id="modalCarriageCharge" class="item-name-input" style="margin-bottom: 15px; width: 100%;" placeholder="0" min="0" oninput="updateSavePreview()">
 
             <div class="live-total-preview">
                 <span>Final Total (with Bhada):</span>
                 <span id="modalFinalTotal">₹0</span>
             </div>
 
-            <button class="btn-small btn-thermal" onclick="executeSave(true)">🖨️ 2-Inch Thermal Receipt</button>
-            <button class="btn-small btn-a4" onclick="executeSave(false)">📄 Standard A4 PDF</button>
+            <p style="color: var(--text-muted); font-size: 14px; margin: 0 0 10px 0;">Select Print Format:</p>
+            <div>
+                <button class="btn-small btn-thermal" onclick="executeSave(true)">🖨️ 2-Inch Thermal Receipt</button>
+                <button class="btn-small btn-a4" onclick="executeSave(false)">📄 Standard A4 PDF</button>
+            </div>
 
-            <div style="text-align:right; margin-top:14px;">
-                <button class="btn-small btn-clear" style="padding:8px 15px;" onclick="closeSaveModal()">Cancel</button>
+            <div style="text-align: right; margin-top: 16px;">
+                <button class="btn-small btn-clear" style="padding: 8px 15px;" onclick="closeSaveModal()">Cancel</button>
             </div>
         </div>
     </div>
 
     <!-- Alert Modal -->
     <div id="alertModal" class="modal">
-        <div class="modal-content" style="padding:20px; text-align:center;">
-            <h3 style="margin-top:0; color:var(--primary);">Notice</h3>
-            <p id="alertMessage" style="color:#fff; margin:18px 0; font-size:15px;"></p>
+        <div class="modal-content" style="padding: 20px; text-align: center;">
+            <h3 style="margin-top: 0; color: var(--primary);">Notice</h3>
+            <p id="alertMessage" style="color: white; margin: 20px 0; font-size: 16px;"></p>
             <button class="btn-ok" onclick="closeAlertModal()">OK</button>
         </div>
     </div>
 
     <!-- Confirm Modal -->
     <div id="confirmModal" class="modal">
-        <div class="modal-content" style="padding:20px; text-align:center;">
-            <h3 style="margin-top:0; color:var(--primary);">Confirm</h3>
-            <p id="confirmMessage" style="color:#fff; margin:18px 0; font-size:15px;"></p>
-            <div style="display:flex; justify-content:center; gap:12px;">
-                <button class="btn-small btn-clear" style="padding:10px 20px;" onclick="closeConfirmModal()">Cancel</button>
-                <button class="btn-ok" onclick="executeConfirm()">Yes</button>
+        <div class="modal-content" style="padding: 20px; text-align: center;">
+            <h3 style="margin-top: 0; color: var(--primary);">Confirm Action</h3>
+            <p id="confirmMessage" style="color: white; margin: 20px 0; font-size: 16px;"></p>
+            <div style="display: flex; justify-content: center; gap: 15px;">
+                <button class="btn-small btn-clear" style="padding: 10px 20px;" onclick="closeConfirmModal()">Cancel</button>
+                <button class="btn-ok" style="padding: 10px 25px;" onclick="executeConfirm()">Yes</button>
             </div>
         </div>
     </div>
@@ -332,22 +735,26 @@
 <script>
     // Safe Service Worker registration
     if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(function() {});
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
     }
 
-    // --- Click Sound Generator ---
+    // --- Satisfying Click Sound ---
     let audioCtx = null;
+
     function playClickSound() {
         try {
             if (!audioCtx) {
                 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                if (AudioContextClass) audioCtx = new AudioContextClass();
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
             }
             if (!audioCtx) return;
             if (audioCtx.state === 'suspended') audioCtx.resume();
 
             const osc = audioCtx.createOscillator();
             const gainNode = audioCtx.createGain();
+
             osc.connect(gainNode);
             gainNode.connect(audioCtx.destination);
 
@@ -360,15 +767,22 @@
 
             osc.start(audioCtx.currentTime);
             osc.stop(audioCtx.currentTime + 0.05);
-        } catch (e) {}
+        } catch (err) {}
     }
 
-    document.body.addEventListener('pointerdown', function(e) {
-        if (e.target.closest('button, .input-box, .bill-item, .hist-info, .close, .suggestion-item')) {
+    document.body.addEventListener('pointerdown', function (e) {
+        const target = e.target.closest('button, .input-box, .bill-item, .hist-info, .close, .suggestion-item');
+        if (target) {
             playClickSound();
         }
     });
 
+    // Disable double-tap zoom
+    document.addEventListener('dblclick', function (event) {
+        event.preventDefault();
+    }, { passive: false });
+
+    // --- App State ---
     let activeField = 'price';
     let priceInput = '';
     let qtyInput = '';
@@ -384,49 +798,63 @@
     let currentHistoryTab = 'customers';
     let selectedCustomerFolder = null;
 
-    // Safely load localStorage data
+    // Safely load stored data
     try {
-        const rawHist = JSON.parse(localStorage.getItem('quickBillHistory'));
-        if (Array.isArray(rawHist)) invoiceHistory = rawHist;
-
-        const rawCust = JSON.parse(localStorage.getItem('quickBillCustomers'));
-        if (Array.isArray(rawCust)) savedCustomers = rawCust;
-
-        invoiceHistory.forEach(function(inv) {
-            if (inv && typeof inv.customer === 'string' && inv.customer.trim() !== '') {
+        const storedHistory = JSON.parse(localStorage.getItem('quickBillHistory'));
+        if (Array.isArray(storedHistory)) {
+            invoiceHistory = storedHistory;
+        }
+        const storedCustomers = JSON.parse(localStorage.getItem('quickBillCustomers'));
+        if (Array.isArray(storedCustomers)) {
+            savedCustomers = storedCustomers;
+        }
+        invoiceHistory.forEach(function (inv) {
+            if (inv && typeof inv.customer === 'string') {
                 const cname = inv.customer.trim();
-                if (!cname.startsWith('Walk-in') && !savedCustomers.includes(cname)) {
+                if (cname && !cname.startsWith('Walk-in') && !savedCustomers.includes(cname)) {
                     savedCustomers.push(cname);
                 }
             }
         });
-    } catch (e) {}
+    } catch (err) {}
 
     function persistData() {
         try {
             localStorage.setItem('quickBillHistory', JSON.stringify(invoiceHistory));
             localStorage.setItem('quickBillCustomers', JSON.stringify(savedCustomers));
-        } catch (e) {}
+        } catch (err) {}
+    }
+
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 
     // --- Hold to Delete Backspace ---
     const backspaceBtn = document.getElementById('backspaceBtn');
-    let deleteInterval, deleteTimeout;
+    let deleteInterval = null;
+    let deleteTimeout = null;
 
     function startDelete(e) {
         if (e.type === 'touchstart') e.preventDefault();
         backspace();
-        deleteTimeout = setTimeout(function() {
-            deleteInterval = setInterval(function() {
+        deleteTimeout = setTimeout(function () {
+            deleteInterval = setInterval(function () {
                 backspace();
                 playClickSound();
             }, 100);
         }, 400);
     }
+
     function stopDelete() {
         clearTimeout(deleteTimeout);
         clearInterval(deleteInterval);
     }
+
     backspaceBtn.addEventListener('mousedown', startDelete);
     backspaceBtn.addEventListener('touchstart', startDelete, { passive: false });
     backspaceBtn.addEventListener('mouseup', stopDelete);
@@ -434,14 +862,582 @@
     backspaceBtn.addEventListener('touchend', stopDelete);
     backspaceBtn.addEventListener('touchcancel', stopDelete);
 
-    function customAlert(msg) {
-        document.getElementById('alertMessage').innerText = msg;
+    // --- Alert & Confirm Modals ---
+    function customAlert(message) {
+        document.getElementById('alertMessage').innerText = message;
         document.getElementById('alertModal').style.display = 'flex';
     }
+
     function closeAlertModal() {
         document.getElementById('alertModal').style.display = 'none';
     }
-    function customConfirm(msg, cb) {
-        document.getElementById('confirmMessage').innerText = msg;
-        confirmCallback = cb;
-        document.getElementById('confirmModal
+
+    function customConfirm(message, callback) {
+        document.getElementById('confirmMessage').innerText = message;
+        confirmCallback = callback;
+        document.getElementById('confirmModal').style.display = 'flex';
+    }
+
+    function closeConfirmModal() {
+        document.getElementById('confirmModal').style.display = 'none';
+        confirmCallback = null;
+    }
+
+    function executeConfirm() {
+        if (confirmCallback) confirmCallback();
+        closeConfirmModal();
+    }
+
+    function updateEditingBanner() {
+        const banner = document.getElementById('editingBillBanner');
+        if (editingInvoiceId) {
+            banner.style.display = 'block';
+            banner.innerText = '✏️ Editing Saved Bill: ' + editingInvoiceCustomer;
+        } else {
+            banner.style.display = 'none';
+        }
+    }
+
+    // --- Calculator Logic ---
+    function setActive(field) {
+        activeField = field;
+        document.getElementById('priceBox').classList.toggle('active', field === 'price');
+        document.getElementById('qtyBox').classList.toggle('active', field === 'qty');
+    }
+
+    function updateInputDisplay() {
+        document.getElementById('priceValue').innerText = priceInput;
+        document.getElementById('pricePlaceholder').style.display = priceInput ? 'none' : 'inline';
+        document.getElementById('qtyValue').innerText = qtyInput;
+        document.getElementById('qtyPlaceholder').style.display = qtyInput ? 'none' : 'inline';
+    }
+
+    function addNumber(num) {
+        if (activeField === 'price') {
+            if (num === '.' && priceInput.includes('.')) return;
+            priceInput += num;
+        } else {
+            if (num === '.' && qtyInput.includes('.')) return;
+            qtyInput += num;
+        }
+        updateInputDisplay();
+    }
+
+    function backspace() {
+        if (activeField === 'price') {
+            priceInput = priceInput.slice(0, -1);
+        } else {
+            qtyInput = qtyInput.slice(0, -1);
+        }
+        updateInputDisplay();
+    }
+
+    function handleEnter() {
+        if (activeField === 'price' && priceInput !== '' && qtyInput === '') {
+            setActive('qty');
+            return;
+        }
+
+        const price = parseFloat(priceInput);
+        const qty = qtyInput === '' ? 1 : parseFloat(qtyInput);
+
+        if (isNaN(price) || price <= 0) {
+            customAlert('Please enter a valid price.');
+            return;
+        }
+        if (isNaN(qty) || qty <= 0) {
+            customAlert('Please enter a valid quantity.');
+            return;
+        }
+
+        const nameInput = document.getElementById('itemNameInput');
+        const name = nameInput.value.trim() || '=';
+        const total = parseFloat((price * qty).toFixed(2));
+
+        if (editingIndex >= 0) {
+            billItemsData[editingIndex] = { name: name, price: price, qty: qty, total: total };
+            editingIndex = -1;
+            document.getElementById('deleteItemBtn').style.display = 'none';
+        } else {
+            billItemsData.push({ name: name, price: price, qty: qty, total: total });
+        }
+
+        priceInput = '';
+        qtyInput = '';
+        nameInput.value = '';
+        setActive('price');
+        updateInputDisplay();
+        renderBillList();
+    }
+
+    function renderBillList() {
+        const list = document.getElementById('billList');
+        list.innerHTML = '';
+        grandTotal = 0;
+
+        if (billItemsData.length === 0) {
+            list.innerHTML = '<div style="text-align: center; padding: 20px; color: #666; font-size: 12px;">Items will appear here. <br>Tap on any item to edit it.</div>';
+            document.getElementById('grandTotal').innerText = '₹0';
+            return;
+        }
+
+        billItemsData.forEach(function (item, index) {
+            grandTotal += item.total;
+            const row = document.createElement('div');
+            row.className = 'bill-item' + (index === editingIndex ? ' editing' : '');
+            row.onclick = function () { editItem(index); };
+            row.innerHTML =
+                '<div>' + (index + 1) + '</div>' +
+                '<div>' + escapeHtml(item.name) + '</div>' +
+                '<div>₹' + item.price + '</div>' +
+                '<div>' + item.qty + '</div>' +
+                '<div>₹' + item.total + '</div>';
+            list.appendChild(row);
+        });
+
+        grandTotal = parseFloat(grandTotal.toFixed(2));
+        document.getElementById('grandTotal').innerText = '₹' + grandTotal;
+        list.scrollTop = list.scrollHeight;
+    }
+
+    function editItem(index) {
+        const item = billItemsData[index];
+        editingIndex = index;
+        document.getElementById('itemNameInput').value = item.name === '=' ? '' : item.name;
+        priceInput = String(item.price);
+        qtyInput = String(item.qty);
+        document.getElementById('deleteItemBtn').style.display = 'inline-block';
+        setActive('price');
+        updateInputDisplay();
+        renderBillList();
+    }
+
+    function deleteCurrentItem() {
+        if (editingIndex >= 0) {
+            billItemsData.splice(editingIndex, 1);
+            editingIndex = -1;
+            priceInput = '';
+            qtyInput = '';
+            document.getElementById('itemNameInput').value = '';
+            document.getElementById('deleteItemBtn').style.display = 'none';
+            updateInputDisplay();
+            renderBillList();
+        }
+    }
+
+    function requestClearBill() {
+        if (billItemsData.length === 0 && !editingInvoiceId) return;
+        customConfirm('Clear all items from the current bill?', function () {
+            billItemsData = [];
+            editingIndex = -1;
+            editingInvoiceId = null;
+            editingInvoiceCustomer = '';
+            editingInvoiceBhada = 0;
+            priceInput = '';
+            qtyInput = '';
+            document.getElementById('itemNameInput').value = '';
+            document.getElementById('deleteItemBtn').style.display = 'none';
+            updateEditingBanner();
+            updateInputDisplay();
+            renderBillList();
+        });
+    }
+
+    // --- Save Modal, Customer Auto-Suggest & Bhada ---
+    function openSaveModal() {
+        if (billItemsData.length === 0) {
+            customAlert('Add at least one item before saving.');
+            return;
+        }
+        document.getElementById('saveModalTitle').innerText = editingInvoiceId ? 'Update & Print Invoice' : 'Save & Print Invoice';
+        document.getElementById('modalCustomerName').value = editingInvoiceId ? editingInvoiceCustomer : '';
+        document.getElementById('modalCarriageCharge').value = (editingInvoiceId && editingInvoiceBhada > 0) ? editingInvoiceBhada : '';
+        document.getElementById('customerSuggestions').style.display = 'none';
+        updateSavePreview();
+        document.getElementById('saveModal').style.display = 'flex';
+    }
+
+    function closeSaveModal() {
+        document.getElementById('saveModal').style.display = 'none';
+        document.getElementById('customerSuggestions').style.display = 'none';
+    }
+
+    function updateSavePreview() {
+        const bhada = parseFloat(document.getElementById('modalCarriageCharge').value) || 0;
+        const finalTotal = parseFloat((grandTotal + bhada).toFixed(2));
+        document.getElementById('modalFinalTotal').innerText = '₹' + finalTotal;
+    }
+
+    function showCustomerSuggestions() {
+        const input = document.getElementById('modalCustomerName').value.trim().toLowerCase();
+        const box = document.getElementById('customerSuggestions');
+        box.innerHTML = '';
+
+        const matches = savedCustomers.filter(function (name) {
+            return input === '' || name.toLowerCase().includes(input);
+        });
+
+        if (matches.length === 0) {
+            box.style.display = 'none';
+            return;
+        }
+
+        matches.forEach(function (name) {
+            const div = document.createElement('div');
+            div.className = 'suggestion-item';
+            div.innerText = name;
+            div.onclick = function () {
+                document.getElementById('modalCustomerName').value = name;
+                box.style.display = 'none';
+            };
+            box.appendChild(div);
+        });
+
+        box.style.display = 'block';
+    }
+
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('.autocomplete-wrapper')) {
+            document.getElementById('customerSuggestions').style.display = 'none';
+        }
+    });
+
+    function executeSave(isThermal) {
+        let customerName = document.getElementById('modalCustomerName').value.trim();
+        const carriageCharge = parseFloat(document.getElementById('modalCarriageCharge').value) || 0;
+        const finalTotal = parseFloat((grandTotal + carriageCharge).toFixed(2));
+
+        if (!customerName) {
+            customerName = 'Walk-in #' + (invoiceHistory.length + 1);
+        } else {
+            const existing = savedCustomers.find(function (c) {
+                return c.toLowerCase() === customerName.toLowerCase();
+            });
+            if (existing) {
+                customerName = existing;
+            } else {
+                savedCustomers.push(customerName);
+                savedCustomers.sort();
+            }
+        }
+
+        const now = new Date();
+        const invoice = {
+            id: editingInvoiceId || Date.now(),
+            customer: customerName,
+            date: now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+            time: now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+            items: JSON.parse(JSON.stringify(billItemsData)),
+            subtotal: grandTotal,
+            carriageCharge: carriageCharge,
+            total: finalTotal
+        };
+
+        if (editingInvoiceId) {
+            const idx = invoiceHistory.findIndex(function (i) { return i.id === editingInvoiceId; });
+            if (idx >= 0) {
+                invoiceHistory[idx] = invoice;
+            } else {
+                invoiceHistory.unshift(invoice);
+            }
+        } else {
+            invoiceHistory.unshift(invoice);
+        }
+
+        persistData();
+        closeSaveModal();
+        generatePDF(invoice, isThermal);
+
+        // Reset current bill
+        billItemsData = [];
+        editingIndex = -1;
+        editingInvoiceId = null;
+        editingInvoiceCustomer = '';
+        editingInvoiceBhada = 0;
+        updateEditingBanner();
+        renderBillList();
+    }
+
+    // --- PDF Generation (Customer Name Prominent at Top) ---
+    function generatePDF(invoice, isThermal) {
+        if (typeof html2pdf === 'undefined') {
+            customAlert('PDF library is still loading. Please check internet connection.');
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.style.color = '#000';
+        container.style.background = '#fff';
+        container.style.fontFamily = 'Arial, sans-serif';
+
+        let rowsHtml = '';
+        invoice.items.forEach(function (item, i) {
+            rowsHtml +=
+                '<tr>' +
+                '<td style="padding: 4px 2px; border-bottom: 1px dashed #ccc;">' + (i + 1) + '</td>' +
+                '<td style="padding: 4px 2px; border-bottom: 1px dashed #ccc;">' + escapeHtml(item.name) + '</td>' +
+                '<td style="padding: 4px 2px; text-align: right; border-bottom: 1px dashed #ccc;">' + item.price + '</td>' +
+                '<td style="padding: 4px 2px; text-align: right; border-bottom: 1px dashed #ccc;">' + item.qty + '</td>' +
+                '<td style="padding: 4px 2px; text-align: right; border-bottom: 1px dashed #ccc;">' + item.total + '</td>' +
+                '</tr>';
+        });
+
+        const bhadaRow = invoice.carriageCharge > 0
+            ? '<div style="display: flex; justify-content: space-between; margin-top: 4px;"><span>Carriage / Bhada:</span><span>₹' + invoice.carriageCharge + '</span></div>'
+            : '';
+
+        if (isThermal) {
+            container.style.width = '54mm';
+            container.style.padding = '5px';
+            container.style.fontSize = '11px';
+            container.innerHTML =
+                '<div style="text-align: center; font-weight: bold; font-size: 17px; margin-bottom: 4px; text-transform: uppercase;">' + escapeHtml(invoice.customer) + '</div>' +
+                '<div style="font-size: 10px; text-align: center; margin-bottom: 8px; color: #333;">' + invoice.date + ' | ' + invoice.time + '</div>' +
+                '<table style="width: 100%; border-collapse: collapse; font-size: 10px;">' +
+                '<thead><tr style="border-bottom: 1px solid #000;"><th style="text-align: left;">#</th><th style="text-align: left;">Item</th><th style="text-align: right;">Rate</th><th style="text-align: right;">Qty</th><th style="text-align: right;">Amt</th></tr></thead>' +
+                '<tbody>' + rowsHtml + '</tbody></table>' +
+                '<div style="margin-top: 8px; border-top: 1px solid #000; padding-top: 6px;">' +
+                '<div style="display: flex; justify-content: space-between;"><span>Subtotal:</span><span>₹' + invoice.subtotal + '</span></div>' +
+                bhadaRow +
+                '<div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 14px; margin-top: 5px;"><span>Grand Total:</span><span>₹' + invoice.total + '</span></div>' +
+                '</div>' +
+                '<div style="text-align: center; margin-top: 10px; font-size: 10px;">Thank you!</div>';
+
+            html2pdf().set({
+                margin: 2,
+                filename: invoice.customer + '_' + invoice.id + '_thermal.pdf',
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'mm', format: [58, 150], orientation: 'portrait' }
+            }).from(container).save();
+        } else {
+            container.style.padding = '25px';
+            container.style.fontSize = '14px';
+            container.innerHTML =
+                '<div style="border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 15px;">' +
+                '<h1 style="margin: 0; font-size: 26px; text-transform: uppercase;">' + escapeHtml(invoice.customer) + '</h1>' +
+                '<small style="color: #444;">' + invoice.date + ' at ' + invoice.time + '</small>' +
+                '</div>' +
+                '<table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">' +
+                '<thead><tr style="background: #f0f0f0; border-bottom: 2px solid #000;"><th style="padding: 8px; text-align: left;">SR</th><th style="padding: 8px; text-align: left;">Details</th><th style="padding: 8px; text-align: right;">Price</th><th style="padding: 8px; text-align: right;">Qty</th><th style="padding: 8px; text-align: right;">Total</th></tr></thead>' +
+                '<tbody>' + rowsHtml + '</tbody></table>' +
+                '<div style="width: 240px; margin-left: auto; border-top: 2px solid #000; padding-top: 10px;">' +
+                '<div style="display: flex; justify-content: space-between;"><span>Subtotal:</span><span>₹' + invoice.subtotal + '</span></div>' +
+                bhadaRow +
+                '<div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 18px; margin-top: 8px;"><span>Grand Total:</span><span>₹' + invoice.total + '</span></div>' +
+                '</div>';
+
+            html2pdf().set({
+                margin: 10,
+                filename: invoice.customer + '_' + invoice.id + '_A4.pdf',
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            }).from(container).save();
+        }
+    }
+
+    // --- History, Search & Separate Customer Tabs ---
+    function openHistory() {
+        document.getElementById('historySearch').value = '';
+        selectedCustomerFolder = null;
+        currentHistoryTab = 'customers';
+        updateHistoryTabsUI();
+        renderHistory();
+        document.getElementById('historyModal').style.display = 'flex';
+    }
+
+    function closeHistory() {
+        document.getElementById('historyModal').style.display = 'none';
+    }
+
+    function switchHistoryTab(tab) {
+        currentHistoryTab = tab;
+        selectedCustomerFolder = null;
+        updateHistoryTabsUI();
+        renderHistory();
+    }
+
+    function openCustomerFolder(name) {
+        selectedCustomerFolder = name;
+        updateHistoryTabsUI();
+        renderHistory();
+    }
+
+    function exitCustomerFolder() {
+        selectedCustomerFolder = null;
+        updateHistoryTabsUI();
+        renderHistory();
+    }
+
+    function updateHistoryTabsUI() {
+        document.getElementById('tabCustomers').classList.toggle('active', currentHistoryTab === 'customers');
+        document.getElementById('tabAll').classList.toggle('active', currentHistoryTab === 'all');
+
+        const backBar = document.getElementById('customerBackBar');
+        const tabsBar = document.getElementById('historyTabs');
+
+        if (selectedCustomerFolder) {
+            backBar.style.display = 'flex';
+            tabsBar.style.display = 'none';
+            document.getElementById('selectedCustomerTitle').innerText = '📁 ' + selectedCustomerFolder;
+        } else {
+            backBar.style.display = 'none';
+            tabsBar.style.display = 'flex';
+        }
+    }
+
+    function renderHistory() {
+        const list = document.getElementById('historyList');
+        const query = document.getElementById('historySearch').value.trim().toLowerCase();
+        list.innerHTML = '';
+
+        if (invoiceHistory.length === 0) {
+            list.innerHTML = '<div style="text-align: center; color: #86868b; padding: 25px;">No saved invoices yet.</div>';
+            return;
+        }
+
+        if (selectedCustomerFolder) {
+            const bills = invoiceHistory.filter(function (inv) {
+                return inv.customer === selectedCustomerFolder &&
+                    (query === '' || (inv.date && inv.date.toLowerCase().includes(query)) || String(inv.total).includes(query));
+            });
+            renderInvoiceCards(bills, list);
+            return;
+        }
+
+        if (currentHistoryTab === 'customers') {
+            const grouped = {};
+            invoiceHistory.forEach(function (inv) {
+                const cname = inv.customer || 'Walk-in';
+                if (!grouped[cname]) {
+                    grouped[cname] = { count: 0, totalSpent: 0, lastDate: inv.date || '' };
+                }
+                grouped[cname].count += 1;
+                grouped[cname].totalSpent += (parseFloat(inv.total) || 0);
+            });
+
+            const names = Object.keys(grouped).filter(function (name) {
+                return query === '' || name.toLowerCase().includes(query);
+            });
+
+            if (names.length === 0) {
+                list.innerHTML = '<div style="text-align: center; color: #86868b; padding: 25px;">No matching customers found.</div>';
+                return;
+            }
+
+            names.forEach(function (name) {
+                const data = grouped[name];
+                const div = document.createElement('div');
+                div.className = 'history-item';
+
+                const info = document.createElement('div');
+                info.className = 'hist-info';
+                info.onclick = function () { openCustomerFolder(name); };
+                info.innerHTML =
+                    '<strong>👤 ' + escapeHtml(name) + '</strong>' +
+                    '<small>' + data.count + ' Bill(s) • Total: ₹' + data.totalSpent.toFixed(2) + ' • Last: ' + data.lastDate + '</small>';
+
+                const actions = document.createElement('div');
+                actions.className = 'hist-actions';
+
+                const openBtn = document.createElement('button');
+                openBtn.className = 'btn-small btn-history';
+                openBtn.innerText = 'Open';
+                openBtn.onclick = function () { openCustomerFolder(name); };
+
+                actions.appendChild(openBtn);
+                div.appendChild(info);
+                div.appendChild(actions);
+                list.appendChild(div);
+            });
+            return;
+        }
+
+        const filtered = invoiceHistory.filter(function (inv) {
+            return query === '' ||
+                (inv.customer && inv.customer.toLowerCase().includes(query)) ||
+                (inv.date && inv.date.toLowerCase().includes(query));
+        });
+        renderInvoiceCards(filtered, list);
+    }
+
+    function renderInvoiceCards(invoices, container) {
+        if (invoices.length === 0) {
+            container.innerHTML = '<div style="text-align: center; color: #86868b; padding: 25px;">No matching bills found.</div>';
+            return;
+        }
+
+        invoices.forEach(function (inv) {
+            const bhadaText = inv.carriageCharge > 0 ? ' (incl. ₹' + inv.carriageCharge + ' Bhada)' : '';
+            const div = document.createElement('div');
+            div.className = 'history-item';
+
+            const info = document.createElement('div');
+            info.className = 'hist-info';
+            info.onclick = function () { editSavedInvoice(inv.id); };
+            info.innerHTML =
+                '<strong>' + escapeHtml(inv.customer || 'Walk-in') + ' — ₹' + inv.total + '</strong>' +
+                '<small>' + (inv.date || '') + ' • ' + (inv.time || '') + bhadaText + '</small>';
+
+            const actions = document.createElement('div');
+            actions.className = 'hist-actions';
+
+            const editBtn = document.createElement('button');
+            editBtn.className = 'btn-small btn-history';
+            editBtn.innerText = '✏️';
+            editBtn.title = 'Edit Bill';
+            editBtn.onclick = function () { editSavedInvoice(inv.id); };
+
+            const printBtn = document.createElement('button');
+            printBtn.className = 'btn-small';
+            printBtn.style.background = 'var(--primary)';
+            printBtn.style.color = '#000';
+            printBtn.innerText = '🖨️';
+            printBtn.title = 'Thermal Print';
+            printBtn.onclick = function () { reprintInvoice(inv.id, true); };
+
+            const delBtn = document.createElement('button');
+            delBtn.className = 'btn-small btn-clear';
+            delBtn.innerText = '🗑️';
+            delBtn.title = 'Delete Bill';
+            delBtn.onclick = function () { deleteInvoice(inv.id); };
+
+            actions.appendChild(editBtn);
+            actions.appendChild(printBtn);
+            actions.appendChild(delBtn);
+            div.appendChild(info);
+            div.appendChild(actions);
+            container.appendChild(div);
+        });
+    }
+
+    function editSavedInvoice(id) {
+        const inv = invoiceHistory.find(function (i) { return i.id === id; });
+        if (!inv) return;
+        customConfirm('Edit ' + inv.customer + "'s bill in the calculator?", function () {
+            billItemsData = JSON.parse(JSON.stringify(inv.items || []));
+            editingIndex = -1;
+            editingInvoiceId = inv.id;
+            editingInvoiceCustomer = inv.customer || '';
+            editingInvoiceBhada = inv.carriageCharge || 0;
+            updateEditingBanner();
+            renderBillList();
+            closeHistory();
+        });
+    }
+
+    function reprintInvoice(id, isThermal) {
+        const inv = invoiceHistory.find(function (i) { return i.id === id; });
+        if (inv) generatePDF(inv, isThermal);
+    }
+
+    function deleteInvoice(id) {
+        customConfirm('Delete this saved invoice permanently?', function () {
+            invoiceHistory = invoiceHistory.filter(function (i) { return i.id !== id; });
+            persistData();
+            renderHistory();
+        });
+    }
+</script>
+
+</body>
+</html>
